@@ -32,19 +32,18 @@ The first instinct comes before the result so that it cannot be adjusted in hind
 | # | Requirement | Status |
 |---|---|---|
 | R1 | Open from the context menu on selected text | Done |
-| R2 | Quick check runs on-device first (Gemini Nano), with a cloud fallback | Done |
-| R3 | Show which engine ran, and say so when the text left the device | Done |
+| R2 | Quick check runs on the device, with Chrome's built-in Gemini Nano. No account or API key | Done |
+| R3 | Say whether the model is ready, still to download, or not available | Done |
 | R4 | At most six claims, each with type, risk, reason and a way to verify | Done |
 | R5 | Never state that a claim is confirmed | Done, by prompt instruction |
 | R6 | Ask for the first instinct before showing any result | Done |
 | R7 | Lock the decision for three seconds after the result | Done |
 | R8 | Log both answers locally, with a way to clear the log | Done |
-| R9 | Run on a real Chrome profile with a configured Firebase project | To verify |
+| R9 | Run in desktop Chrome with the real Gemini Nano model | To verify |
 
 ## Privacy
 
-- On-device checks keep the text in the browser.
-- Cloud checks send the selected text to the Gemini API through Firebase. The panel says so each time.
+- The selected text never leaves the device. The extension makes no network requests.
 - The trust log stays in `chrome.storage.local`. It keeps the first 120 characters of the text, the two answers and the time, for the last 100 checks.
 
 ## Success criteria
@@ -56,13 +55,14 @@ No usage data is collected, so these are checked by hand with a few people, not 
 
 ## Out of scope for v1
 
-- **Deep check** (a longer, source-backed check). The quick check and the pause already cover the goal, and a deep check would always send text to the cloud.
+- **Deep check** (a longer, source-backed check). The quick check and the pause already cover the goal, and a deep check would have to send text to the cloud.
+- **Cloud fallback.** It needs an account, a key and a backend, and it weakens the privacy promise.
 - Automatic scanning of pages. The reader chooses what to check.
 - Accounts, sync and export.
-- Languages other than English for the on-device model.
+- Languages other than English.
 
 ## Known limits
 
 - The model can miss a wrong claim or flag a correct one. Its output is a list of things to check, not a verdict.
-- App Check uses the debug provider, because reCAPTCHA providers load a remote script and Manifest V3 forbids that. This suits local use. A Chrome Web Store release needs a different setup.
+- The check only works on machines that can run Gemini Nano. Elsewhere the panel says so and the check does not run.
 - Input over 6,000 characters is cut, and the panel says so.

@@ -1,7 +1,7 @@
 import {
-  initFirebase,
+  getModelAvailability,
+  ModelUnavailableError,
   quickCheck,
-  type FirebaseStatus,
   type QuickCheckOutcome,
 } from "./ai";
 import type { Claim } from "./prompts";
@@ -35,7 +35,6 @@ const instinctChoices = requireElement<HTMLFieldSetElement>("instinct-choices");
 const checkProgress = requireElement("check-progress");
 const checkError = requireElement("check-error");
 const resultView = requireElement("result-view");
-const engineBadge = requireElement("engine-badge");
 const resultNotice = requireElement("result-notice");
 const resultSummary = requireElement("result-summary");
 const claimList = requireElement("claim-list");
@@ -46,10 +45,17 @@ const trustLog = requireElement("trust-log");
 const logSummary = requireElement("log-summary");
 const logList = requireElement("log-list");
 const clearLogButton = requireElement<HTMLButtonElement>("clear-log-button");
-const firebaseStatus = requireElement("firebase-status");
+const modelStatus = requireElement("model-status");
 
 /** The pause before a decision is possible. This is the point of the product, not a loading state. */
 const PAUSE_SECONDS = 3;
+
+const MODEL_STATUS_LABELS: Record<Availability, string> = {
+  available: "Gemini Nano is ready. Your text stays on this device.",
+  downloadable: "Gemini Nano will download on the first check.",
+  downloading: "Gemini Nano is downloading.",
+  unavailable: "Gemini Nano is not available on this device, so the check cannot run.",
+};
 
 const INSTINCT_LABELS: Record<Instinct, string> = {
   trust: "Trusted it",
@@ -61,11 +67,6 @@ const DECISION_LABELS: Record<Decision, string> = {
   use: "Use it",
   verify: "Verify first",
   discard: "Don’t use it",
-};
-
-const ENGINE_LABELS: Record<QuickCheckOutcome["engine"], string> = {
-  "on-device": "On-device",
-  cloud: "Cloud",
 };
 
 let currentText = "";
@@ -146,23 +147,11 @@ function createClaimItem(claim: Claim): HTMLLIElement {
   return item;
 }
 
-function buildNotice(outcome: QuickCheckOutcome): string {
-  const notices: string[] = [];
-  if (outcome.engine === "cloud") {
-    notices.push(
-      "Gemini Nano was not available, so this check ran in the cloud and the selected text left your device.",
-    );
-  }
-  if (outcome.wasTruncated) {
-    notices.push("The selection was too long. Only the first part was checked.");
-  }
-  return notices.join(" ");
-}
-
 function renderOutcome(outcome: QuickCheckOutcome): void {
-  engineBadge.textContent = ENGINE_LABELS[outcome.engine];
-  engineBadge.dataset.engine = outcome.engine;
-  setText(resultNotice, buildNotice(outcome));
+  setText(
+    resultNotice,
+    outcome.wasTruncated ? "The selection was too long. Only the first part was checked." : "",
+  );
 
   if (outcome.kind === "raw") {
     setText(resultSummary, "The model did not return a structured answer. This is its raw reply.");
@@ -178,9 +167,7 @@ function renderOutcome(outcome: QuickCheckOutcome): void {
 }
 
 function describeError(error: unknown): string {
-  if (!navigator.onLine) {
-    return "You are offline and Gemini Nano is not available on this machine, so the check could not run.";
-  }
+  if (error instanceof ModelUnavailableError) return MODEL_STATUS_LABELS.unavailable;
   const message = error instanceof Error ? error.message : String(error);
   return `The quick check failed. ${message}`;
 }
@@ -269,8 +256,12 @@ async function runQuickCheck(button: HTMLButtonElement): Promise<void> {
   try {
     const outcome = await quickCheck(currentText, (fraction) => {
       if (thisRun !== runId) return;
-      setText(checkProgress, `Downloading Gemini Nano… ${Math.round(fraction * 100)}%`);
+      setText(
+        checkProgress,
+        fraction < 1 ? `Downloading Gemini Nano… ${Math.round(fraction * 100)}%` : "Checking…",
+      );
     });
+    void refreshModelStatus();
     if (thisRun !== runId) return;
     renderOutcome(outcome);
     pendingInstinct = instinct;
@@ -287,17 +278,10 @@ async function runQuickCheck(button: HTMLButtonElement): Promise<void> {
   }
 }
 
-const FIREBASE_STATUS_LABELS: Record<FirebaseStatus["state"], string> = {
-  unconfigured: "Firebase not configured. Add src/firebaseConfig.ts.",
-  ready: "Firebase connected. App Check token OK.",
-  error: "App Check failed",
-};
-
-function renderFirebaseStatus(status: FirebaseStatus): void {
-  const label = FIREBASE_STATUS_LABELS[status.state];
-  firebaseStatus.dataset.state = status.state;
-  firebaseStatus.textContent =
-    status.state === "error" ? `${label}: ${status.message}` : label;
+async function refreshModelStatus(): Promise<void> {
+  const availability = await getModelAvailability();
+  modelStatus.dataset.state = availability;
+  modelStatus.textContent = MODEL_STATUS_LABELS[availability];
 }
 
 async function start(): Promise<void> {
@@ -315,11 +299,11 @@ async function start(): Promise<void> {
   onPendingSelection(renderSelection);
   renderSelection(await loadPendingSelection());
   renderLog(await loadTrustLog());
-  renderFirebaseStatus(await initFirebase());
+  await refreshModelStatus();
 }
 
 start().catch((error: unknown) => {
   console.error("[Second Look] Side panel failed to start", error);
-  firebaseStatus.dataset.state = "error";
-  firebaseStatus.textContent = "Something went wrong. Reopen the side panel.";
+  modelStatus.dataset.state = "error";
+  modelStatus.textContent = "Something went wrong. Reopen the side panel.";
 });

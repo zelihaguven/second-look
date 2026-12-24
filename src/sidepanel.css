@@ -125,14 +125,16 @@ footer {
   content: "● ";
 }
 
-.status[data-state="ready"]::before {
+.status[data-state="available"]::before {
   color: var(--color-ok);
 }
 
-.status[data-state="unconfigured"]::before {
+.status[data-state="downloadable"]::before,
+.status[data-state="downloading"]::before {
   color: var(--color-warn);
 }
 
+.status[data-state="unavailable"]::before,
 .status[data-state="error"]::before {
   color: var(--color-accent);
 }
@@ -197,30 +199,6 @@ footer {
   margin-top: var(--space-8);
   padding-top: var(--space-4);
   border-top: 3px double var(--color-rule);
-}
-
-.result-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.badge {
-  padding: 0.125rem var(--space-2);
-  border: 1px solid currentColor;
-  border-radius: 999px;
-  font: 600 0.6875rem var(--font-mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.badge[data-engine="on-device"] {
-  color: var(--color-ok);
-}
-
-.badge[data-engine="cloud"] {
-  color: var(--color-warn);
 }
 
 .notice {

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Second Look",
   "version": "0.1.0",
-  "description": "Slow down for three seconds before you trust an AI answer. Runs on-device first.",
+  "description": "Slow down for three seconds before you trust an AI answer. Runs on your device.",
   "minimum_chrome_version": "139",
   "permissions": ["contextMenus", "sidePanel", "storage"],
   "background": {
