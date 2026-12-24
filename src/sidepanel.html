@@ -26,9 +26,13 @@
         <blockquote id="selection-text" class="selection"></blockquote>
         <p id="selection-meta" class="meta"></p>
 
-        <button id="quick-check-button" class="primary" type="button">
-          Run quick check
-        </button>
+        <fieldset id="instinct-choices" class="choices">
+          <legend>First instinct: do you trust this?</legend>
+          <button type="button" data-instinct="trust">Yes</button>
+          <button type="button" data-instinct="unsure">Not sure</button>
+          <button type="button" data-instinct="distrust">No</button>
+        </fieldset>
+        <p class="meta">Your answer starts the quick check.</p>
         <p id="check-progress" class="meta" role="status" hidden></p>
         <p id="check-error" class="error" role="alert" hidden></p>
       </section>
@@ -42,7 +46,23 @@
         <p id="result-summary" class="summary"></p>
         <ol id="claim-list" class="claims"></ol>
         <pre id="raw-output" class="raw" hidden></pre>
+
+        <fieldset id="decision-choices" class="choices" disabled>
+          <legend>Second look: what will you do with it?</legend>
+          <button type="button" data-decision="use">Use it</button>
+          <button type="button" data-decision="verify">Verify first</button>
+          <button type="button" data-decision="discard">Don’t use it</button>
+        </fieldset>
+        <p id="decision-status" class="meta" role="status" hidden></p>
       </section>
+
+      <details id="trust-log" class="log" hidden>
+        <summary>Trust log</summary>
+        <p id="log-summary" class="summary"></p>
+        <ol id="log-list" class="log-list"></ol>
+        <button id="clear-log-button" class="link" type="button">Clear log</button>
+        <p class="meta">Stored on this device only.</p>
+      </details>
     </main>
 
     <footer>

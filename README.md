@@ -3,7 +3,7 @@
 A Chrome extension that slows you down for three seconds before you trust an AI answer.
 It runs on-device first, so your text stays in the browser.
 
-> Status: quick check works end to end in code (on-device first, cloud fallback, engine badge). Trust flow, trust log and deep check are next.
+> Status: quick check, trust flow and trust log are in place. See [docs/PRD.md](docs/PRD.md) for scope and what is left.
 
 ## Setup
 
@@ -46,7 +46,13 @@ and set `VITE_APPCHECK_DEBUG_TOKEN`. Never commit a debug token.
 
 ## Use
 
-Select text on any page, right-click, choose **Second Look**.
+1. Select text on any page, right-click, choose **Second Look**.
+2. Answer the first question: do you trust it? Your answer starts the quick check.
+3. Read the claims. The decision buttons unlock after three seconds.
+4. Choose **Use it**, **Verify first** or **Don’t use it**. The choice goes to your trust log.
+
+The trust log stays in `chrome.storage.local` on your device. It keeps the first 120 characters
+of the text and your two answers, for the last 100 checks.
 
 ## Where things live
 
@@ -57,6 +63,7 @@ Select text on any page, right-click, choose **Second Look**.
 | `src/sidepanel.html` / `.ts` / `.css` | Side panel UI |
 | `src/ai.ts` | Firebase init, App Check, and the Firebase AI Logic hybrid call (`quickCheck()`, `InferenceMode.PREFER_ON_DEVICE`) |
 | `src/prompts.ts` | System prompt, JSON Schema, output validation |
+| `src/trustLog.ts` | Trust log: entries, limits, `chrome.storage.local` |
 | `src/storage.ts` | Selection hand-off (`chrome.storage.session`) |
 
 ## License

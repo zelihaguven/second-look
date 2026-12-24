@@ -1,6 +1,6 @@
 // Hand-off of the selected text from the service worker to the side panel.
 // Uses chrome.storage.session: in memory only, cleared when the browser closes,
-// and not readable by content scripts. The trust log (chrome.storage.local) comes later.
+// and not readable by content scripts. The trust log lives in trustLog.ts.
 
 const PENDING_SELECTION_KEY = "pendingSelection";
 
