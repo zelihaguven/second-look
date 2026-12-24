@@ -2,9 +2,9 @@
 
 /* The answer comes into focus over three seconds. Doubtful parts do not. */
 :root {
-  --field: #df5136;
-  --ink: #1c0705;
-  --doubt: #fff0e9;
+  --field: #b9b4dc;
+  --ink: #1a1433;
+  --doubt: #1c2fc2;
   --focus-time: 3s;
 }
 
