@@ -8,7 +8,14 @@ No account, no API key.
 
 ## Setup
 
-Requires Node 20+ and desktop Chrome 139+ on a machine that can run Gemini Nano.
+Requires Node 20+ and desktop Chrome 139+ on a machine that can run Gemini Nano:
+
+- Windows 10 or 11, macOS 13+, Linux, or a Chromebook Plus
+- at least 22 GB of free space on the drive that holds your Chrome profile
+- more than 4 GB of GPU memory, or 16 GB of RAM and 4 CPU cores
+- an unmetered connection for the first download
+
+See the [Prompt API docs](https://developer.chrome.com/docs/ai/prompt-api) for the current list.
 
 ```bash
 npm install
