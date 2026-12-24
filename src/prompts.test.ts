@@ -11,24 +11,23 @@ const validClaim = {
   type: "citation",
   risk: "high",
   why: "The paper may not exist.",
-  verify: "Search Google Scholar for the title.",
 };
 
 describe("parseQuickCheck", () => {
-  test("returns claims and summary for valid JSON", () => {
-    const raw = JSON.stringify({ claims: [validClaim], summary: "Check the citation." });
+  test("returns the claims for valid JSON", () => {
+    const raw = JSON.stringify({ claims: [validClaim] });
 
     const result = parseQuickCheck(raw);
 
-    expect(result).toEqual({ claims: [validClaim], summary: "Check the citation." });
+    expect(result).toEqual([validClaim]);
   });
 
   test("accepts JSON wrapped in a markdown code fence", () => {
-    const raw = "```json\n" + JSON.stringify({ claims: [], summary: "Nothing to check." }) + "\n```";
+    const raw = "```json\n" + JSON.stringify({ claims: [] }) + "\n```";
 
     const result = parseQuickCheck(raw);
 
-    expect(result).toEqual({ claims: [], summary: "Nothing to check." });
+    expect(result).toEqual([]);
   });
 
   test("returns null when the reply is not JSON", () => {
@@ -36,22 +35,21 @@ describe("parseQuickCheck", () => {
   });
 
   test("returns null when claims is missing", () => {
-    expect(parseQuickCheck(JSON.stringify({ summary: "ok" }))).toBeNull();
+    expect(parseQuickCheck(JSON.stringify({ result: "ok" }))).toBeNull();
   });
 
   test("drops claims with an unknown type or risk", () => {
     const raw = JSON.stringify({
       claims: [validClaim, { ...validClaim, risk: "extreme" }, { ...validClaim, type: "opinion" }],
-      summary: "",
     });
 
     const result = parseQuickCheck(raw);
 
-    expect(result?.claims).toEqual([validClaim]);
+    expect(result).toEqual([validClaim]);
   });
 
   test("returns null when every returned claim is invalid", () => {
-    const raw = JSON.stringify({ claims: [{ text: "x" }], summary: "" });
+    const raw = JSON.stringify({ claims: [{ text: "x" }] });
 
     expect(parseQuickCheck(raw)).toBeNull();
   });
@@ -59,9 +57,9 @@ describe("parseQuickCheck", () => {
   test("keeps at most MAX_CLAIMS claims", () => {
     const claims = Array.from({ length: MAX_CLAIMS + 3 }, () => validClaim);
 
-    const result = parseQuickCheck(JSON.stringify({ claims, summary: "" }));
+    const result = parseQuickCheck(JSON.stringify({ claims }));
 
-    expect(result?.claims).toHaveLength(MAX_CLAIMS);
+    expect(result).toHaveLength(MAX_CLAIMS);
   });
 });
 

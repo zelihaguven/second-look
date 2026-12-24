@@ -1,9 +1,11 @@
 import {
-  initFirebase,
+  getModelAvailability,
+  ModelUnavailableError,
   quickCheck,
-  type FirebaseStatus,
   type QuickCheckOutcome,
 } from "./ai";
+import { EXAMPLE_OUTCOME, EXAMPLE_TEXT } from "./example";
+import { locateClaims } from "./locate";
 import type { Claim } from "./prompts";
 import {
   loadPendingSelection,
@@ -11,184 +13,220 @@ import {
   type PendingSelection,
 } from "./storage";
 
+/**
+ * waiting: checking whether the model is ready, or asking to download it.
+ * reading: the model is working, everything is blurred.
+ * focusing: the three-second pause, the text comes into focus except the doubtful parts.
+ * ready: the doubtful parts can be opened.
+ */
+type Phase = "empty" | "waiting" | "reading" | "focusing" | "ready" | "failed";
+
 function requireElement<T extends HTMLElement = HTMLElement>(id: string): T {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Missing #${id} in sidepanel.html`);
   return element as T;
 }
 
-const emptyState = requireElement("empty-state");
-const selectionView = requireElement("selection-view");
-const selectionText = requireElement("selection-text");
-const selectionMeta = requireElement("selection-meta");
-const quickCheckButton = requireElement<HTMLButtonElement>("quick-check-button");
-const checkProgress = requireElement("check-progress");
-const checkError = requireElement("check-error");
-const resultView = requireElement("result-view");
-const engineBadge = requireElement("engine-badge");
-const resultNotice = requireElement("result-notice");
-const resultSummary = requireElement("result-summary");
-const claimList = requireElement("claim-list");
-const rawOutput = requireElement("raw-output");
-const firebaseStatus = requireElement("firebase-status");
+const textView = requireElement("text");
+const note = requireElement("note");
+const searchLink = requireElement<HTMLAnchorElement>("search-link");
+const action = requireElement<HTMLButtonElement>("action");
 
-const ENGINE_LABELS: Record<QuickCheckOutcome["engine"], string> = {
-  "on-device": "On-device",
-  cloud: "Cloud",
-};
+/** Keep in step with --focus-time in sidepanel.css. The pause is the product, not a loading state. */
+const FOCUS_MS = 3000;
+const EXAMPLE_READING_MS = 900;
+const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
 
-let currentText = "";
-/** Incremented per selection and per run, so a slow reply never overwrites a newer state. */
+/** Incremented per text and per run, so a slow reply never overwrites a newer state. */
 let runId = 0;
 
-function setText(element: HTMLElement, text: string): void {
-  element.textContent = text;
-  element.hidden = text === "";
+function setPhase(phase: Phase): void {
+  document.body.dataset.phase = phase;
 }
 
-function resetCheck(): void {
+function setFooter(
+  message: string,
+  button?: { readonly label: string; readonly onClick: () => void },
+): void {
+  note.textContent = message;
+  searchLink.hidden = true;
+  action.hidden = button === undefined;
+  action.textContent = button?.label ?? "";
+  action.onclick = button?.onClick ?? null;
+}
+
+function createSpan(className: string, text: string): HTMLSpanElement {
+  const span = document.createElement("span");
+  span.className = className;
+  span.textContent = text;
+  return span;
+}
+
+function showText(text: string): void {
+  textView.dataset.length = text.length <= 260 ? "short" : text.length <= 700 ? "medium" : "long";
+  textView.classList.remove("has-open");
+  textView.replaceChildren(createSpan("plain", text));
+  scrollTo(0, 0);
+}
+
+const EXAMPLE_ACTION = { label: "Try an example", onClick: () => void run(EXAMPLE_TEXT, true) };
+
+function showEmpty(): void {
   runId += 1;
-  quickCheckButton.disabled = false;
-  resultView.hidden = true;
-  setText(checkProgress, "");
-  setText(checkError, "");
+  setPhase("empty");
+  showText("Select an AI answer on any page. Right-click. Choose Second Look.");
+  setFooter("", EXAMPLE_ACTION);
 }
 
-function renderSelection(selection: PendingSelection | null): void {
-  currentText = selection?.text.trim() ?? "";
-  const hasText = currentText.length > 0;
-
-  resetCheck();
-  emptyState.hidden = hasText;
-  selectionView.hidden = !hasText;
-  if (!hasText) return;
-
-  selectionText.textContent = currentText;
-  selectionMeta.textContent = `${currentText.length.toLocaleString("en")} characters`;
+function searchUrl(claim: Claim): string {
+  const base =
+    claim.type === "citation"
+      ? "https://scholar.google.com/scholar?q="
+      : "https://www.google.com/search?q=";
+  return base + encodeURIComponent(claim.text);
 }
 
-function createClaimDetail(label: string, text: string): HTMLParagraphElement {
-  const detail = document.createElement("p");
-  detail.className = "claim-detail";
-  const heading = document.createElement("b");
-  heading.textContent = `${label} `;
-  detail.append(heading, text);
-  return detail;
+function describeDoubts(count: number, wasTruncated: boolean): string {
+  const doubts =
+    count === 0
+      ? "Nothing stands out. That does not make it true."
+      : `${COUNT_WORDS[count] ?? count} ${count === 1 ? "part is" : "parts are"} still out of focus.`;
+  return wasTruncated ? `${doubts} Only the first part of this long text was checked.` : doubts;
 }
 
-function createClaimItem(claim: Claim): HTMLLIElement {
-  const item = document.createElement("li");
-  item.className = "claim";
-  item.dataset.risk = claim.risk;
+function createClaim(claim: Claim, text: string, summary: string): HTMLSpanElement {
+  // A span, not a button: a button cannot wrap across lines inside a sentence.
+  const span = createSpan("claim", text);
+  span.setAttribute("role", "button");
+  span.setAttribute("aria-expanded", "false");
 
-  const tags = document.createElement("div");
-  tags.className = "claim-tags";
-  const risk = document.createElement("span");
-  risk.className = "claim-risk";
-  risk.textContent = `${claim.risk} risk`;
-  const type = document.createElement("span");
-  type.className = "claim-type";
-  type.textContent = claim.type;
-  tags.append(risk, type);
-
-  const quote = document.createElement("blockquote");
-  quote.className = "claim-quote";
-  quote.textContent = `“${claim.text}”`;
-
-  item.append(tags, quote);
-  if (claim.why) item.append(createClaimDetail("Why it might be wrong:", claim.why));
-  if (claim.verify) item.append(createClaimDetail("How to verify:", claim.verify));
-  return item;
+  const toggle = (): void => {
+    if (document.body.dataset.phase !== "ready") return;
+    const isOpening = span.getAttribute("aria-expanded") === "false";
+    for (const other of textView.querySelectorAll(".claim")) {
+      other.setAttribute("aria-expanded", "false");
+    }
+    span.setAttribute("aria-expanded", String(isOpening));
+    span.classList.add("seen");
+    textView.classList.toggle("has-open", isOpening);
+    setFooter(isOpening ? claim.why || "This needs a source." : summary);
+    searchLink.href = searchUrl(claim);
+    searchLink.hidden = !isOpening;
+  };
+  span.addEventListener("click", toggle);
+  span.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    toggle();
+  });
+  return span;
 }
 
-function buildNotice(outcome: QuickCheckOutcome): string {
-  const notices: string[] = [];
-  if (outcome.engine === "cloud") {
-    notices.push(
-      "Gemini Nano was not available, so this check ran in the cloud and the selected text left your device.",
-    );
-  }
-  if (outcome.wasTruncated) {
-    notices.push("The selection was too long. Only the first part was checked.");
-  }
-  return notices.join(" ");
+/** Low-risk claims come into focus with the rest. Blurring them would only add noise. */
+function renderOutcome(text: string, outcome: QuickCheckOutcome): string {
+  const doubts = outcome.claims.filter((claim) => claim.risk !== "low");
+  const { segments, unplaced } = locateClaims(text, doubts);
+  const summary = describeDoubts(doubts.length, outcome.wasTruncated);
+
+  textView.replaceChildren(
+    ...segments.map((segment) =>
+      segment.kind === "claim"
+        ? createClaim(segment.claim, segment.text, summary)
+        : createSpan("plain", segment.text),
+    ),
+    ...unplaced.map((claim) => {
+      const span = createClaim(claim, claim.text, summary);
+      span.classList.add("unplaced");
+      return span;
+    }),
+  );
+  return summary;
 }
 
-function renderOutcome(outcome: QuickCheckOutcome): void {
-  engineBadge.textContent = ENGINE_LABELS[outcome.engine];
-  engineBadge.dataset.engine = outcome.engine;
-  setText(resultNotice, buildNotice(outcome));
-
-  if (outcome.kind === "raw") {
-    setText(resultSummary, "The model did not return a structured answer. This is its raw reply.");
-    claimList.replaceChildren();
-    setText(rawOutput, outcome.rawText);
-  } else {
-    const { claims, summary } = outcome.result;
-    setText(resultSummary, summary || (claims.length === 0 ? "No checkable claims found." : ""));
-    claimList.replaceChildren(...claims.map(createClaimItem));
-    setText(rawOutput, "");
-  }
-  resultView.hidden = false;
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function describeError(error: unknown): string {
-  if (!navigator.onLine) {
-    return "You are offline and Gemini Nano is not available on this machine, so the check could not run.";
-  }
-  const message = error instanceof Error ? error.message : String(error);
-  return `The quick check failed. ${message}`;
-}
-
-async function runQuickCheck(): Promise<void> {
-  if (currentText === "") return;
-
-  resetCheck();
+async function run(text: string, isExample = false): Promise<void> {
+  runId += 1;
   const thisRun = runId;
-  quickCheckButton.disabled = true;
-  setText(checkProgress, "Checking…");
+  showText(text);
+  setPhase("reading");
+  setFooter("Looking again…");
 
   try {
-    const outcome = await quickCheck(currentText, (fraction) => {
-      if (thisRun !== runId) return;
-      setText(checkProgress, `Downloading Gemini Nano… ${Math.round(fraction * 100)}%`);
-    });
+    let outcome = EXAMPLE_OUTCOME;
+    if (isExample) {
+      await wait(EXAMPLE_READING_MS);
+    } else {
+      outcome = await quickCheck(text, (fraction) => {
+        if (thisRun !== runId) return;
+        setFooter(
+          fraction < 1
+            ? `Downloading Gemini Nano, ${Math.round(fraction * 100)}%`
+            : "Looking again…",
+        );
+      });
+    }
     if (thisRun !== runId) return;
-    renderOutcome(outcome);
+
+    const summary = renderOutcome(text, outcome);
+    setPhase("focusing");
+    setFooter("");
+    await wait(FOCUS_MS);
+    if (thisRun !== runId) return;
+
+    setPhase("ready");
+    for (const claim of textView.querySelectorAll<HTMLElement>(".claim")) claim.tabIndex = 0;
+    setFooter(summary);
   } catch (error: unknown) {
     if (thisRun !== runId) return;
-    console.error("[Second Look] Quick check failed", error);
-    setText(checkError, describeError(error));
-  } finally {
-    if (thisRun === runId) {
-      quickCheckButton.disabled = false;
-      setText(checkProgress, "");
+    setPhase("failed");
+    if (error instanceof ModelUnavailableError) {
+      setFooter("Not checked. Gemini Nano does not run on this device.", EXAMPLE_ACTION);
+      return;
     }
+    console.error("[Second Look] Quick check failed", error);
+    setFooter("Not checked. Something went wrong.", {
+      label: "Try again",
+      onClick: () => void run(text),
+    });
   }
 }
 
-const FIREBASE_STATUS_LABELS: Record<FirebaseStatus["state"], string> = {
-  unconfigured: "Firebase not configured. Add src/firebaseConfig.ts.",
-  ready: "Firebase connected. App Check token OK.",
-  error: "App Check failed",
-};
+/** Starts at once when the model is ready. The first download needs a click, so it asks. */
+async function openSelection(selection: PendingSelection | null): Promise<void> {
+  const text = selection?.text.trim() ?? "";
+  if (text === "") {
+    showEmpty();
+    return;
+  }
 
-function renderFirebaseStatus(status: FirebaseStatus): void {
-  const label = FIREBASE_STATUS_LABELS[status.state];
-  firebaseStatus.dataset.state = status.state;
-  firebaseStatus.textContent =
-    status.state === "error" ? `${label}: ${status.message}` : label;
+  runId += 1;
+  const thisRun = runId;
+  showText(text);
+  setPhase("waiting");
+  setFooter("");
+  const availability = await getModelAvailability();
+  if (thisRun !== runId) return;
+
+  if (availability === "downloadable" || availability === "downloading") {
+    setFooter("Chrome needs to download Gemini Nano once. It then runs on this device.", {
+      label: "Download and look again",
+      onClick: () => void run(text),
+    });
+    return;
+  }
+  await run(text);
 }
 
-async function start(): Promise<void> {
-  quickCheckButton.addEventListener("click", () => void runQuickCheck());
-  onPendingSelection(renderSelection);
-  renderSelection(await loadPendingSelection());
-  renderFirebaseStatus(await initFirebase());
+function reportStartError(error: unknown): void {
+  console.error("[Second Look] Side panel failed", error);
+  setPhase("failed");
+  setFooter("Something went wrong. Reopen the side panel.");
 }
 
-start().catch((error: unknown) => {
-  console.error("[Second Look] Side panel failed to start", error);
-  firebaseStatus.dataset.state = "error";
-  firebaseStatus.textContent = "Something went wrong. Reopen the side panel.";
+onPendingSelection((selection) => {
+  openSelection(selection).catch(reportStartError);
 });
+loadPendingSelection().then(openSelection).catch(reportStartError);

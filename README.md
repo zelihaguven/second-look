@@ -1,52 +1,64 @@
 # Second Look
 
-A Chrome extension that slows you down for three seconds before you trust an AI answer.
-It runs on-device first, so your text stays in the browser.
+![Second Look](docs/media/logo.png)
 
-> Status: quick check works end to end in code (on-device first, cloud fallback, engine badge). Trust flow, trust log and deep check are next.
+A Chrome extension that makes you look twice at an AI answer.
+
+<p align="center">
+  <img src="docs/media/demo.gif" width="285" alt="An AI answer comes into focus while two doubtful parts stay blurred. Opening each one shows why it is in doubt." />
+</p>
+
+AI answers sound equally sure whether they are right or wrong, so people accept them without checking.
+Second Look makes the doubt visible. The answer opens out of focus and sharpens over three seconds.
+The parts you should not trust yet stay blurred until you open them.
+
+It runs on Chrome's built-in Gemini Nano, on your device. No account, no API key.
+
+> Status: working, not yet tested against the real Gemini Nano model. The recording and screenshots show the built-in example, whose text and study are made up. See [docs/PRD.md](docs/PRD.md) for scope.
+
+## How it works
+
+| 1. Out of focus | 2. In focus, except the doubt | 3. Opened |
+|---|---|---|
+| <img src="docs/media/1-out-of-focus.png" width="240" alt="The whole answer is blurred" /> | <img src="docs/media/2-in-focus.png" width="240" alt="The answer is sharp, two parts are still blurred" /> | <img src="docs/media/3-opened.png" width="240" alt="One part is open, with the reason and a search link below" /> |
+| The answer starts blurred. The short wait stops you from accepting it at a glance. | Most of the text sharpens. Citations, figures and broad claims that need a check do not. | Click a blurred part. One sentence says why it is in doubt, and **Look for it** searches for a source. |
+
+It does not tell you what is true. It shows you where to look.
 
 ## Setup
 
-Requires Node 20+ and Chrome 139+.
+Requires Node 20+ and desktop Chrome 139+ on a machine that can run Gemini Nano:
+
+- Windows 10 or 11, macOS 13+, Linux, or a Chromebook Plus
+- at least 22 GB of free space on the drive that holds your Chrome profile
+- more than 4 GB of GPU memory, or 16 GB of RAM and 4 CPU cores
+- an unmetered connection for the first download
+
+See the [Prompt API docs](https://developer.chrome.com/docs/ai/prompt-api) for the current list.
 
 ```bash
 npm install
-```
-
-### 1. Firebase project
-
-1. Create a project in the [Firebase console](https://console.firebase.google.com/).
-2. Add a **Web app** to it and copy the config object.
-3. Copy `src/firebaseConfig.example.ts` to `src/firebaseConfig.ts` and paste the values.
-   `src/firebaseConfig.ts` is gitignored.
-4. In the console, open **AI Logic** and enable the **Gemini Developer API**.
-
-### 2. Build and load
-
-```bash
 npm run build
 ```
 
 Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `dist/`.
 Use `npm run dev` to rebuild on change (reload the extension after each build).
 
-### 3. App Check debug token
-
-reCAPTCHA providers load a remote script, which Manifest V3 does not allow, so this
-extension uses the App Check **debug provider**.
-
-1. In the console, open **App Check → Apps** and register the web app (any provider).
-2. Open the side panel, right-click it → **Inspect**, and copy the line
-   `Firebase App Check debug token: …` from the console.
-3. In **App Check → Apps → ⋮ → Manage debug tokens**, add that token.
-4. Reopen the side panel. The footer should read `Firebase connected. App Check token OK.`
-
-To pin a token instead of using the generated one, copy `.env.example` to `.env.local`
-and set `VITE_APPCHECK_DEBUG_TOKEN`. Never commit a debug token.
-
 ## Use
 
-Select text on any page, right-click, choose **Second Look**.
+1. Select an AI answer on any page, right-click, choose **Second Look**.
+2. Wait while it comes into focus.
+3. Click a blurred part to see why it is in doubt. **Look for it** searches the web for that part.
+
+Chrome downloads Gemini Nano once, the first time you use it.
+
+No model on your machine? Open the panel from the toolbar and choose **Try an example**. The example is made up and works without the model.
+
+## Privacy
+
+The check runs on your device and the extension sends nothing. If you click **Look for it**, the
+blurred part becomes a search on Google or Google Scholar, like any search you type yourself.
+Nothing is stored after the browser closes.
 
 ## Where things live
 
@@ -54,11 +66,13 @@ Select text on any page, right-click, choose **Second Look**.
 |---|---|
 | `manifest.json` | MV3 manifest (`contextMenus`, `sidePanel`, `storage`) |
 | `src/background.ts` | Context menu → opens the side panel, passes the selected text |
-| `src/sidepanel.html` / `.ts` / `.css` | Side panel UI |
-| `src/ai.ts` | Firebase init, App Check, and the Firebase AI Logic hybrid call (`quickCheck()`, `InferenceMode.PREFER_ON_DEVICE`) |
+| `src/sidepanel.html` / `.ts` / `.css` | Side panel UI and the focus effect |
+| `src/ai.ts` | `quickCheck()`, run on Chrome's built-in Prompt API |
 | `src/prompts.ts` | System prompt, JSON Schema, output validation |
+| `src/locate.ts` | Finds the model's quotes inside the original text |
+| `src/example.ts` | The built-in example |
 | `src/storage.ts` | Selection hand-off (`chrome.storage.session`) |
 
 ## License
 
-Apache-2.0
+Apache-2.0. The typeface is Instrument Sans (SIL Open Font License 1.1).

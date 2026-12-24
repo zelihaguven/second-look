@@ -7,7 +7,6 @@ const fromRoot = (path: string): string =>
 
 export default defineConfig({
   root: fromRoot("src"),
-  envDir: fromRoot("."),
   base: "./",
   build: {
     outDir: fromRoot("dist"),
