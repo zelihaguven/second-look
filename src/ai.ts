@@ -44,7 +44,7 @@ export class NotConfiguredError extends Error {
 }
 
 /** Cloud model used when Gemini Nano is not available on this machine. */
-const CLOUD_FALLBACK_MODEL = "gemini-2.5-flash-lite";
+const CLOUD_FALLBACK_MODEL = "gemini-3.5-flash-lite";
 const MAX_ATTEMPTS = 2;
 
 // Optional import: the build still works before src/firebaseConfig.ts exists.
