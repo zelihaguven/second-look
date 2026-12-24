@@ -7,67 +7,12 @@
     <link rel="stylesheet" href="./sidepanel.css" />
   </head>
   <body data-phase="empty">
-    <main>
-      <svg class="eyes" viewBox="0 0 240 112" aria-hidden="true">
-        <clipPath id="clip-first"><ellipse class="lid" cx="62" cy="56" rx="54" ry="54" /></clipPath>
-        <clipPath id="clip-second"><ellipse class="lid" cx="178" cy="56" rx="54" ry="54" /></clipPath>
-        <g id="first-eye" class="eye" clip-path="url(#clip-first)">
-          <rect class="white" x="8" y="2" width="108" height="108" />
-          <g class="gaze">
-            <circle class="iris" cx="62" cy="56" r="31" />
-            <circle class="pupil" cx="62" cy="56" r="18" />
-            <circle class="glint" cx="70" cy="47" r="6" />
-          </g>
-        </g>
-        <g id="second-eye" class="eye" clip-path="url(#clip-second)">
-          <rect class="white" x="124" y="2" width="108" height="108" />
-          <g class="gaze">
-            <circle class="iris" cx="178" cy="56" r="31" />
-            <circle class="pupil" cx="178" cy="56" r="18" />
-            <circle class="glint" cx="186" cy="47" r="6" />
-          </g>
-        </g>
-      </svg>
-
-      <h1 id="headline" tabindex="-1" aria-live="polite">Second Look</h1>
-      <p id="subline" class="subline"></p>
-      <p id="check-error" class="error" role="alert" hidden></p>
-
-      <blockquote id="selection-text" class="selection" data-in="ask checking pause decide done"></blockquote>
-      <p id="result-notice" class="subline" hidden></p>
-
-      <section aria-label="Claims to check" data-in="pause decide done">
-        <div id="claim-list" class="claims"></div>
-        <pre id="raw-output" class="raw" hidden></pre>
-      </section>
-
-      <button id="example-button" class="example" type="button" data-in="empty">
-        Try an example
-      </button>
-
-      <section id="trust-log" class="log" aria-labelledby="log-summary" data-in="empty done" hidden>
-        <h2 id="log-summary"></h2>
-        <ol id="log-list"></ol>
-        <p class="fine">
-          Stored on this device only.
-          <button id="clear-log-button" class="link" type="button">Clear log</button>
-        </p>
-      </section>
-
-      <p id="model-status" class="fine" role="status" data-in="empty ask">Checking Gemini Nano…</p>
-    </main>
-
-    <fieldset id="instinct-choices" class="dock" aria-label="First instinct" data-in="ask">
-      <button type="button" data-instinct="trust" data-signal="go">Yes</button>
-      <button type="button" data-instinct="unsure" data-signal="wait">Not sure</button>
-      <button type="button" data-instinct="distrust" data-signal="stop">No</button>
-    </fieldset>
-    <fieldset id="decision-choices" class="dock" aria-label="Your decision" data-in="pause decide" disabled>
-      <button type="button" data-decision="use" data-signal="go">Use it</button>
-      <button type="button" data-decision="verify" data-signal="wait">Verify first</button>
-      <button type="button" data-decision="discard" data-signal="stop">Don’t use it</button>
-    </fieldset>
-
+    <main id="text"></main>
+    <footer>
+      <p id="note" role="status"></p>
+      <a id="search-link" target="_blank" rel="noopener noreferrer" hidden>Look for it</a>
+      <button id="action" type="button" hidden></button>
+    </footer>
     <script type="module" src="./sidepanel.ts"></script>
   </body>
 </html>

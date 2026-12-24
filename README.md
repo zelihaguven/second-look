@@ -1,10 +1,13 @@
 # Second Look
 
-A Chrome extension that slows you down for three seconds before you trust an AI answer.
-It runs on Chrome's built-in Gemini Nano, so your text never leaves your device.
-No account, no API key.
+A Chrome extension that makes you look twice at an AI answer.
 
-> Status: quick check, trust flow and trust log are in place. See [docs/PRD.md](docs/PRD.md) for scope and what is left.
+The answer opens out of focus and sharpens over three seconds. The parts you should not trust yet stay blurred.
+Open one to see what is wrong with it and to search for a source.
+
+It runs on Chrome's built-in Gemini Nano, on your device. No account, no API key.
+
+> Status: working, not yet tested against the real Gemini Nano model. See [docs/PRD.md](docs/PRD.md) for scope.
 
 ## Setup
 
@@ -25,21 +28,21 @@ npm run build
 Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `dist/`.
 Use `npm run dev` to rebuild on change (reload the extension after each build).
 
-Chrome downloads Gemini Nano once, on the first check. The line at the bottom of the first screen
-says whether the model is ready, still to download, or not available on your device.
-
 ## Use
 
-To see how it works first, open the side panel from the toolbar and choose **Try an example**.
-The example is a fixed, made-up answer. It runs without the model and is not logged.
+1. Select an AI answer on any page, right-click, choose **Second Look**.
+2. Wait while it comes into focus.
+3. Click a blurred part to see why it is in doubt. **Look for it** searches the web for that part.
 
-1. Select text on any page, right-click, choose **Second Look**.
-2. Answer the first question: do you trust it? Your answer starts the quick check.
-3. Read the claims while the second eye opens. The decision buttons unlock after three seconds.
-4. Choose **Use it**, **Verify first** or **Don’t use it**. The choice goes to your trust log.
+Chrome downloads Gemini Nano once, the first time you use it.
 
-The trust log stays in `chrome.storage.local` on your device. It keeps the first 120 characters
-of the text and your two answers, for the last 100 checks.
+No model on your machine? Open the panel from the toolbar and choose **Try an example**. The example is made up and works without the model.
+
+## Privacy
+
+The check runs on your device and the extension sends nothing. If you click **Look for it**, the
+blurred part becomes a search on Google or Google Scholar, like any search you type yourself.
+Nothing is stored after the browser closes.
 
 ## Where things live
 
@@ -47,14 +50,13 @@ of the text and your two answers, for the last 100 checks.
 |---|---|
 | `manifest.json` | MV3 manifest (`contextMenus`, `sidePanel`, `storage`) |
 | `src/background.ts` | Context menu → opens the side panel, passes the selected text |
-| `src/sidepanel.html` / `.ts` / `.css` | Side panel UI |
+| `src/sidepanel.html` / `.ts` / `.css` | Side panel UI and the focus effect |
 | `src/ai.ts` | `quickCheck()`, run on Chrome's built-in Prompt API |
-| `src/eyes.ts` | Pointer tracking and blinking for the two eyes |
-| `src/example.ts` | The practice round |
 | `src/prompts.ts` | System prompt, JSON Schema, output validation |
-| `src/trustLog.ts` | Trust log: entries, limits, `chrome.storage.local` |
+| `src/locate.ts` | Finds the model's quotes inside the original text |
+| `src/example.ts` | The built-in example |
 | `src/storage.ts` | Selection hand-off (`chrome.storage.session`) |
 
 ## License
 
-Apache-2.0. The typeface is Bricolage Grotesque (SIL Open Font License 1.1).
+Apache-2.0. The typeface is Instrument Sans (SIL Open Font License 1.1).

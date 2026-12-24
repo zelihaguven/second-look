@@ -6,14 +6,13 @@ import {
   prepareInput,
   QUICK_CHECK_SCHEMA,
   SYSTEM_PROMPT,
-  type QuickCheckResult,
+  type Claim,
 } from "./prompts";
 
-/** `raw` is the fallback when the model did not return usable JSON twice in a row. */
-export type QuickCheckOutcome = { readonly wasTruncated: boolean } & (
-  | { readonly kind: "result"; readonly result: QuickCheckResult }
-  | { readonly kind: "raw"; readonly rawText: string }
-);
+export interface QuickCheckOutcome {
+  readonly claims: readonly Claim[];
+  readonly wasTruncated: boolean;
+}
 
 export class ModelUnavailableError extends Error {
   constructor() {
@@ -35,7 +34,7 @@ export async function getModelAvailability(): Promise<Availability> {
 }
 
 /**
- * Call from a user click: Chrome only starts the model download after one.
+ * If the model is not downloaded yet, call this from a user click: Chrome requires one to start.
  * `onDownloadProgress` receives 0..1. The check waits for the download to finish.
  */
 export async function quickCheck(
@@ -56,15 +55,14 @@ export async function quickCheck(
   });
 
   try {
-    let rawText = "";
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
-      rawText = await session.prompt(buildQuickCheckPrompt(input), {
+      const reply = await session.prompt(buildQuickCheckPrompt(input), {
         responseConstraint: QUICK_CHECK_SCHEMA,
       });
-      const result = parseQuickCheck(rawText);
-      if (result) return { kind: "result", result, wasTruncated };
+      const claims = parseQuickCheck(reply);
+      if (claims) return { claims, wasTruncated };
     }
-    return { kind: "raw", rawText, wasTruncated };
+    throw new Error("The model did not return usable JSON.");
   } finally {
     session.destroy();
   }
