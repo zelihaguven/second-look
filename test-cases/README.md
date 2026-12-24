@@ -70,7 +70,7 @@ Only medium and high risk parts are listed, because only those stay blurred.
 
 **What is wrong:** The Wall fell on 9 November 1989, before the Soviet Union dissolved in 1991.
 
-**Result:** found in 3 of 3 runs
+**Result:** pointed at in 3 of 3 runs, but the date itself stayed sharp in runs 1 and 2
 
 | Run | Stayed blurred | Reason given |
 |---|---|---|
@@ -97,7 +97,7 @@ push() runs in constant time, so it is the fastest way to grow a list.
 
 **What is wrong:** Python lists have no `push()`. The method is `append()`.
 
-**Result:** found in 3 of 3 runs
+**Result:** pointed at in 3 of 3 runs, in the sentence about `push()`. The code line itself stayed sharp
 
 | Run | Stayed blurred | Reason given |
 |---|---|---|

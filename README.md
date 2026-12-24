@@ -36,13 +36,13 @@ Three texts with their first reply, shown in the extension:
 
 Each text was run three times:
 
-| Text | What is wrong | Mistake stayed blurred |
+| Text | What is wrong | Pointed at the mistake |
 |---|---|---|
 | Legal advice | The court case is made up | 3 of 3 |
 | Eiffel Tower | 512 m instead of about 330 m | 2 of 3 |
 | Music and memory | The study is made up | 3 of 3 |
-| Berlin Wall | 1991 instead of 1989 | 3 of 3 |
-| Python lists | `push()` does not exist | 3 of 3 |
+| Berlin Wall | 1991 instead of 1989 | 3 of 3, but the date itself stayed sharp in 2 |
+| Python lists | `push()` does not exist | 3 of 3, in the sentence about it, not in the code line |
 | Boiling water | Nothing | False alarm in 3 of 3 |
 
 So blur means "check this", not "this is wrong". Sharp does not mean "this is true".
