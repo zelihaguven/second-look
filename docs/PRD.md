@@ -35,7 +35,7 @@ This does three jobs with one effect: it forces a short pause, it shows where th
 |---|---|---|
 | R1 | Open from the context menu on selected text and start without another click | Done |
 | R2 | Run on the device with Chrome's built-in Gemini Nano. No account or API key | Done |
-| R3 | Blur medium and high risk claims in place, at most six | Done |
+| R3 | Blur medium and high risk claims in place, at most four | Done |
 | R4 | List a claim under the text when its quote cannot be found in it | Done |
 | R5 | One sentence and one search link per claim | Done |
 | R6 | Never state that an answer is correct, also when nothing stands out | Done |
