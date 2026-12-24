@@ -4,6 +4,8 @@ import {
   quickCheck,
   type QuickCheckOutcome,
 } from "./ai";
+import { EXAMPLE_OUTCOME, EXAMPLE_TEXT } from "./example";
+import { startEyes } from "./eyes";
 import type { Claim } from "./prompts";
 import {
   loadPendingSelection,
@@ -21,26 +23,28 @@ import {
   type TrustLogEntry,
 } from "./trustLog";
 
-function requireElement<T extends HTMLElement = HTMLElement>(id: string): T {
+/** One screen per phase. Elements with `data-in` show only in the phases they list. */
+type Phase = "empty" | "ask" | "checking" | "pause" | "decide" | "done";
+type Signal = "go" | "wait" | "stop";
+
+function requireElement<T extends Element = HTMLElement>(id: string): T {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Missing #${id} in sidepanel.html`);
-  return element as T;
+  return element as unknown as T;
 }
 
-const emptyState = requireElement("empty-state");
-const selectionView = requireElement("selection-view");
-const selectionText = requireElement("selection-text");
-const selectionMeta = requireElement("selection-meta");
-const instinctChoices = requireElement<HTMLFieldSetElement>("instinct-choices");
-const checkProgress = requireElement("check-progress");
+const headline = requireElement("headline");
+const subline = requireElement("subline");
 const checkError = requireElement("check-error");
-const resultView = requireElement("result-view");
+const selectionText = requireElement("selection-text");
 const resultNotice = requireElement("result-notice");
-const resultSummary = requireElement("result-summary");
 const claimList = requireElement("claim-list");
 const rawOutput = requireElement("raw-output");
+const exampleButton = requireElement<HTMLButtonElement>("example-button");
+const instinctChoices = requireElement<HTMLFieldSetElement>("instinct-choices");
 const decisionChoices = requireElement<HTMLFieldSetElement>("decision-choices");
-const decisionStatus = requireElement("decision-status");
+const firstEye = requireElement<SVGElement>("first-eye");
+const secondEye = requireElement<SVGElement>("second-eye");
 const trustLog = requireElement("trust-log");
 const logSummary = requireElement("log-summary");
 const logList = requireElement("log-list");
@@ -48,19 +52,20 @@ const clearLogButton = requireElement<HTMLButtonElement>("clear-log-button");
 const modelStatus = requireElement("model-status");
 
 /** The pause before a decision is possible. This is the point of the product, not a loading state. */
-const PAUSE_SECONDS = 3;
+const PAUSE_MS = 3000;
+const EXAMPLE_CHECK_MS = 1400;
 
 const MODEL_STATUS_LABELS: Record<Availability, string> = {
-  available: "Gemini Nano is ready. Your text stays on this device.",
+  available: "Your text stays on this device.",
   downloadable: "Gemini Nano will download on the first check.",
   downloading: "Gemini Nano is downloading.",
-  unavailable: "Gemini Nano is not available on this device, so the check cannot run.",
+  unavailable: "Gemini Nano is not available on this device. The example still works.",
 };
 
 const INSTINCT_LABELS: Record<Instinct, string> = {
-  trust: "Trusted it",
+  trust: "Yes",
   unsure: "Not sure",
-  distrust: "Did not trust it",
+  distrust: "No",
 };
 
 const DECISION_LABELS: Record<Decision, string> = {
@@ -69,7 +74,21 @@ const DECISION_LABELS: Record<Decision, string> = {
   discard: "Don’t use it",
 };
 
+const INSTINCT_SIGNALS: Record<Instinct, Signal> = {
+  trust: "go",
+  unsure: "wait",
+  distrust: "stop",
+};
+
+const DECISION_SIGNALS: Record<Decision, Signal> = {
+  use: "go",
+  verify: "wait",
+  discard: "stop",
+};
+
 let currentText = "";
+let isExample = false;
+let logEntries: readonly TrustLogEntry[] = [];
 /** The first instinct, kept from the result until the reader decides. */
 let pendingInstinct: Instinct | null = null;
 /** Incremented per selection and per run, so a slow reply never overwrites a newer state. */
@@ -80,40 +99,49 @@ function setText(element: HTMLElement, text: string): void {
   element.hidden = text === "";
 }
 
-/** Marks the pressed button in a group, or clears the group when `chosen` is null. */
-function markChoice(group: HTMLFieldSetElement, chosen: HTMLButtonElement | null): void {
-  for (const button of group.querySelectorAll("button")) {
-    button.setAttribute("aria-pressed", String(button === chosen));
+function setPhase(phase: Phase, title: string, detail = ""): void {
+  document.body.dataset.phase = phase;
+  headline.textContent = title;
+  subline.textContent = detail;
+  for (const element of document.querySelectorAll<HTMLElement>("[data-in]")) {
+    element.hidden = !element.dataset.in?.split(" ").includes(phase);
   }
+  if (logEntries.length === 0) trustLog.hidden = true;
+  decisionChoices.disabled = phase !== "decide";
 }
 
-function resetCheck(): void {
+function showEmpty(): void {
+  setPhase(
+    "empty",
+    "Second Look",
+    "Select an AI answer on any page, right-click and choose Second Look.",
+  );
+}
+
+function showQuestion(): void {
+  delete firstEye.dataset.signal;
+  delete secondEye.dataset.signal;
+  setPhase("ask", "Do you trust this?", "Go with your first instinct.");
+}
+
+function openText(text: string, example: boolean): void {
   runId += 1;
+  currentText = text;
+  isExample = example;
   pendingInstinct = null;
-  instinctChoices.disabled = false;
-  markChoice(instinctChoices, null);
-  decisionChoices.disabled = true;
-  markChoice(decisionChoices, null);
-  setText(decisionStatus, "");
-  resultView.hidden = true;
-  setText(checkProgress, "");
+  selectionText.textContent = text;
   setText(checkError, "");
+  setText(resultNotice, "");
+  if (text === "") showEmpty();
+  else showQuestion();
+  scrollTo(0, 0);
 }
 
 function renderSelection(selection: PendingSelection | null): void {
-  currentText = selection?.text.trim() ?? "";
-  const hasText = currentText.length > 0;
-
-  resetCheck();
-  emptyState.hidden = hasText;
-  selectionView.hidden = !hasText;
-  if (!hasText) return;
-
-  selectionText.textContent = currentText;
-  selectionMeta.textContent = `${currentText.length.toLocaleString("en")} characters`;
+  openText(selection?.text.trim() ?? "", false);
 }
 
-function createClaimDetail(label: string, text: string): HTMLParagraphElement {
+function createDetail(label: string, text: string): HTMLParagraphElement {
   const detail = document.createElement("p");
   detail.className = "claim-detail";
   const heading = document.createElement("b");
@@ -122,160 +150,187 @@ function createClaimDetail(label: string, text: string): HTMLParagraphElement {
   return detail;
 }
 
-function createClaimItem(claim: Claim): HTMLLIElement {
-  const item = document.createElement("li");
-  item.className = "claim";
-  item.dataset.risk = claim.risk;
+function createClaimCard(claim: Claim, index: number): HTMLDetailsElement {
+  const card = document.createElement("details");
+  card.className = "claim";
+  card.name = "claims";
+  card.open = index === 0;
+  card.dataset.risk = claim.risk;
+  card.style.setProperty("--order", String(index));
 
-  const tags = document.createElement("div");
-  tags.className = "claim-tags";
-  const risk = document.createElement("span");
+  const risk = document.createElement("div");
   risk.className = "claim-risk";
-  risk.textContent = `${claim.risk} risk`;
-  const type = document.createElement("span");
-  type.className = "claim-type";
-  type.textContent = claim.type;
-  tags.append(risk, type);
-
-  const quote = document.createElement("blockquote");
+  risk.textContent = `${claim.risk} risk ${claim.type}`.replace(/^./, (c) => c.toUpperCase());
+  const quote = document.createElement("div");
   quote.className = "claim-quote";
   quote.textContent = `“${claim.text}”`;
+  const summary = document.createElement("summary");
+  summary.append(risk, quote);
 
-  item.append(tags, quote);
-  if (claim.why) item.append(createClaimDetail("Why it might be wrong:", claim.why));
-  if (claim.verify) item.append(createClaimDetail("How to verify:", claim.verify));
-  return item;
+  card.append(summary);
+  if (claim.why) card.append(createDetail("Why:", claim.why));
+  if (claim.verify) card.append(createDetail("Check:", claim.verify));
+  return card;
 }
 
 function renderOutcome(outcome: QuickCheckOutcome): void {
-  setText(
-    resultNotice,
-    outcome.wasTruncated ? "The selection was too long. Only the first part was checked." : "",
-  );
+  const notices: string[] = [];
+  if (outcome.wasTruncated) notices.push("The text was long, so only the first part was checked.");
 
   if (outcome.kind === "raw") {
-    setText(resultSummary, "The model did not return a structured answer. This is its raw reply.");
+    notices.push("The model gave a loose answer this time. Here it is as it came.");
     claimList.replaceChildren();
     setText(rawOutput, outcome.rawText);
   } else {
-    const { claims, summary } = outcome.result;
-    setText(resultSummary, summary || (claims.length === 0 ? "No checkable claims found." : ""));
-    claimList.replaceChildren(...claims.map(createClaimItem));
+    const { claims } = outcome.result;
+    if (claims.length === 0) notices.push("Nothing here stands out as a claim to check.");
+    claimList.replaceChildren(...claims.map(createClaimCard));
     setText(rawOutput, "");
   }
-  resultView.hidden = false;
+  setText(resultNotice, notices.join(" "));
 }
 
 function describeError(error: unknown): string {
   if (error instanceof ModelUnavailableError) return MODEL_STATUS_LABELS.unavailable;
   const message = error instanceof Error ? error.message : String(error);
-  return `The quick check failed. ${message}`;
+  return `The check failed. ${message}`;
 }
 
-/** Keeps the decision buttons locked for a few seconds after the result appears. */
-async function pauseBeforeDecision(thisRun: number): Promise<void> {
-  for (let left = PAUSE_SECONDS; left > 0; left -= 1) {
-    setText(decisionStatus, `Take a second look. ${left}…`);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    if (thisRun !== runId) return;
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function check(thisRun: number): Promise<QuickCheckOutcome> {
+  if (isExample) {
+    await wait(EXAMPLE_CHECK_MS);
+    return EXAMPLE_OUTCOME;
   }
-  setText(decisionStatus, "");
-  decisionChoices.disabled = false;
+  return quickCheck(currentText, (fraction) => {
+    if (thisRun !== runId) return;
+    subline.textContent =
+      fraction < 1 ? `Downloading Gemini Nano, ${Math.round(fraction * 100)}%` : "";
+  });
+}
+
+/** Shows the claims, but keeps the decision locked while the second eye opens. */
+async function pauseThenAsk(thisRun: number): Promise<void> {
+  setPhase("pause", "Wait. Look again.");
+  scrollTo(0, 0);
+  headline.focus({ preventScroll: true });
+  await wait(PAUSE_MS);
+  if (thisRun !== runId) return;
+  setPhase("decide", "So, what now?");
+}
+
+async function runQuickCheck(instinct: Instinct): Promise<void> {
+  runId += 1;
+  const thisRun = runId;
+  setText(checkError, "");
+  firstEye.dataset.signal = INSTINCT_SIGNALS[instinct];
+  setPhase("checking", "Reading it again…");
+
+  try {
+    const outcome = await check(thisRun);
+    if (thisRun !== runId) return;
+    renderOutcome(outcome);
+    pendingInstinct = instinct;
+    if (!isExample) void refreshModelStatus();
+    await pauseThenAsk(thisRun);
+  } catch (error: unknown) {
+    if (thisRun !== runId) return;
+    console.error("[Second Look] Quick check failed", error);
+    showQuestion();
+    setText(checkError, describeError(error));
+  }
+}
+
+function createIris(signal: Signal): HTMLElement {
+  const iris = document.createElement("i");
+  iris.dataset.signal = signal;
+  return iris;
 }
 
 function createLogItem(entry: TrustLogEntry): HTMLLIElement {
-  const item = document.createElement("li");
-  const date = document.createElement("time");
-  date.dateTime = new Date(entry.decidedAt).toISOString();
-  date.textContent = new Date(entry.decidedAt).toLocaleDateString("en", {
-    month: "short",
-    day: "numeric",
-  });
+  const pair = document.createElement("span");
+  pair.className = "pair";
+  pair.setAttribute("aria-hidden", "true");
+  pair.append(
+    createIris(INSTINCT_SIGNALS[entry.instinct]),
+    createIris(DECISION_SIGNALS[entry.decision]),
+  );
+
   const excerpt = document.createElement("p");
   excerpt.className = "log-excerpt";
   excerpt.textContent = entry.excerpt;
   const path = document.createElement("p");
   path.className = "log-path";
-  path.dataset.changed = String(changedMind(entry));
-  path.textContent = `${INSTINCT_LABELS[entry.instinct]} → ${DECISION_LABELS[entry.decision]}`;
-  item.append(date, excerpt, path);
+  const date = new Date(entry.decidedAt).toLocaleDateString("en", {
+    month: "short",
+    day: "numeric",
+  });
+  path.textContent = `${INSTINCT_LABELS[entry.instinct]} → ${DECISION_LABELS[entry.decision]}, ${date}`;
+  const text = document.createElement("div");
+  text.className = "log-text";
+  text.append(excerpt, path);
+
+  const item = document.createElement("li");
+  item.append(pair, text);
   return item;
 }
 
 function renderLog(entries: readonly TrustLogEntry[]): void {
-  trustLog.hidden = entries.length === 0;
+  logEntries = entries;
   const changed = entries.filter(changedMind).length;
-  logSummary.textContent = `You changed your mind on ${changed} of ${entries.length}.`;
+  logSummary.textContent = `You changed your mind ${changed} of ${entries.length} times`;
   logList.replaceChildren(...entries.map(createLogItem));
 }
 
-async function decide(button: HTMLButtonElement): Promise<void> {
+async function decide(decision: Decision): Promise<void> {
   if (!pendingInstinct) return;
   const instinct = pendingInstinct;
   const thisRun = runId;
-  const decision = button.dataset.decision as Decision;
-
+  pendingInstinct = null;
   decisionChoices.disabled = true;
-  markChoice(decisionChoices, button);
+
   try {
-    const entries = await saveDecision({
-      decidedAt: Date.now(),
-      excerpt: toExcerpt(currentText),
-      instinct,
-      decision,
-    });
-    renderLog(entries);
-    if (thisRun !== runId) return;
-    pendingInstinct = null;
-    setText(decisionStatus, "Saved to your trust log.");
+    if (!isExample) {
+      renderLog(
+        await saveDecision({
+          decidedAt: Date.now(),
+          excerpt: toExcerpt(currentText),
+          instinct,
+          decision,
+        }),
+      );
+    }
   } catch (error: unknown) {
     console.error("[Second Look] Could not save the decision", error);
     if (thisRun !== runId) return;
-    decisionChoices.disabled = false;
-    markChoice(decisionChoices, null);
-    setText(decisionStatus, "Could not save. Try again.");
+    pendingInstinct = instinct;
+    setPhase("decide", "So, what now?", "That did not save. Try again.");
+    return;
   }
+  if (thisRun !== runId) return;
+
+  secondEye.dataset.signal = DECISION_SIGNALS[decision];
+  setPhase(
+    "done",
+    changedMind({ instinct, decision })
+      ? "You changed your mind."
+      : "Same answer, now on purpose.",
+    isExample
+      ? "That was an example, so it is not in your log. The text and the study were made up."
+      : `${INSTINCT_LABELS[instinct]} → ${DECISION_LABELS[decision]}`,
+  );
+  scrollTo(0, 0);
+  headline.focus({ preventScroll: true });
 }
 
 async function clearLog(): Promise<void> {
   if (!confirm("Clear the whole trust log?")) return;
   await clearTrustLog();
   renderLog([]);
-}
-
-async function runQuickCheck(button: HTMLButtonElement): Promise<void> {
-  if (currentText === "") return;
-  const instinct = button.dataset.instinct as Instinct;
-
-  resetCheck();
-  const thisRun = runId;
-  instinctChoices.disabled = true;
-  markChoice(instinctChoices, button);
-  setText(checkProgress, "Checking…");
-
-  try {
-    const outcome = await quickCheck(currentText, (fraction) => {
-      if (thisRun !== runId) return;
-      setText(
-        checkProgress,
-        fraction < 1 ? `Downloading Gemini Nano… ${Math.round(fraction * 100)}%` : "Checking…",
-      );
-    });
-    void refreshModelStatus();
-    if (thisRun !== runId) return;
-    renderOutcome(outcome);
-    pendingInstinct = instinct;
-    void pauseBeforeDecision(thisRun);
-  } catch (error: unknown) {
-    if (thisRun !== runId) return;
-    console.error("[Second Look] Quick check failed", error);
-    setText(checkError, describeError(error));
-    // The first instinct stays locked after a result, so it cannot be edited in hindsight.
-    instinctChoices.disabled = false;
-    markChoice(instinctChoices, null);
-  } finally {
-    if (thisRun === runId) setText(checkProgress, "");
-  }
+  trustLog.hidden = true;
 }
 
 async function refreshModelStatus(): Promise<void> {
@@ -285,25 +340,29 @@ async function refreshModelStatus(): Promise<void> {
 }
 
 async function start(): Promise<void> {
+  startEyes(firstEye.ownerSVGElement ?? firstEye);
+  exampleButton.addEventListener("click", () => openText(EXAMPLE_TEXT, true));
   for (const button of instinctChoices.querySelectorAll("button")) {
-    button.addEventListener("click", () => void runQuickCheck(button));
+    button.addEventListener("click", () => {
+      void runQuickCheck(button.dataset.instinct as Instinct);
+    });
   }
   for (const button of decisionChoices.querySelectorAll("button")) {
-    button.addEventListener("click", () => void decide(button));
+    button.addEventListener("click", () => void decide(button.dataset.decision as Decision));
   }
   clearLogButton.addEventListener("click", () => {
     clearLog().catch((error: unknown) => {
       console.error("[Second Look] Could not clear the trust log", error);
     });
   });
+
   onPendingSelection(renderSelection);
-  renderSelection(await loadPendingSelection());
   renderLog(await loadTrustLog());
+  renderSelection(await loadPendingSelection());
   await refreshModelStatus();
 }
 
 start().catch((error: unknown) => {
   console.error("[Second Look] Side panel failed to start", error);
-  modelStatus.dataset.state = "error";
-  modelStatus.textContent = "Something went wrong. Reopen the side panel.";
+  setText(checkError, "Something went wrong. Reopen the side panel.");
 });

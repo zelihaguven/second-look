@@ -1,39 +1,35 @@
+@import "@fontsource-variable/bricolage-grotesque";
+
+/* Two eyes. The first is open from the start; the second opens during the pause.
+   Each answer colors one iris, so a change of mind shows as two different eyes. */
 :root {
   color-scheme: light dark;
 
-  --color-paper: oklch(97% 0.012 85);
-  --color-surface: oklch(99.5% 0.004 85);
-  --color-ink: oklch(22% 0.02 60);
-  --color-ink-soft: oklch(46% 0.02 60);
-  --color-rule: oklch(86% 0.02 80);
-  --color-accent: oklch(52% 0.17 30);
-  --color-ok: oklch(50% 0.12 150);
-  --color-warn: oklch(55% 0.13 70);
+  --field: #8fbcff;
+  --field-deep: #5f97ea;
+  --ink: #0d1531;
+  --ink-soft: #29385f;
+  --card: #ffffff;
+  --card-ink: #0d1531;
+  --card-soft: #4b5675;
 
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --font-body: ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --go: #22c274;
+  --wait: #ffc526;
+  --stop: #ff5f4c;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2.25rem;
-
-  --radius-card: 2px 10px 10px 2px;
+  --pause: 3s;
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-paper: oklch(20% 0.012 60);
-    --color-surface: oklch(25% 0.014 60);
-    --color-ink: oklch(93% 0.012 85);
-    --color-ink-soft: oklch(72% 0.015 85);
-    --color-rule: oklch(36% 0.015 60);
-    --color-accent: oklch(72% 0.15 35);
-    --color-ok: oklch(76% 0.13 150);
-    --color-warn: oklch(80% 0.13 80);
+    --field: #14214a;
+    --field-deep: #0a1230;
+    --ink: #f3f6ff;
+    --ink-soft: #b4c2ea;
+    --card: #22326a;
+    --card-ink: #f3f6ff;
+    --card-soft: #b9c5ea;
   }
 }
 
@@ -41,305 +37,484 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font: 0.9375rem/1.55 var(--font-body);
-}
-
-.masthead {
-  padding: var(--space-8) var(--space-4) var(--space-4);
-  border-bottom: 3px double var(--color-rule);
-}
-
-.eyebrow {
-  margin: 0 0 var(--space-1);
-  color: var(--color-accent);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-h1 {
-  margin: 0;
-  font: 600 2rem/1.05 var(--font-display);
-  letter-spacing: -0.015em;
+  display: flex;
+  flex-direction: column;
+  background: var(--field);
+  color: var(--ink);
+  font: 450 0.9375rem/1.45 "Bricolage Grotesque Variable", system-ui, sans-serif;
 }
 
 main {
-  padding: var(--space-6) var(--space-4);
-}
-
-h2 {
-  margin: 0 0 var(--space-3);
-  color: var(--color-ink-soft);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.empty p {
-  margin: 0;
-  max-width: 32ch;
-  font: 1.125rem/1.45 var(--font-display);
-}
-
-.selection {
-  margin: 0;
-  max-height: 55vh;
-  overflow-y: auto;
-  padding: var(--space-4);
-  border-left: 3px solid var(--color-accent);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-  box-shadow: 0 1px 0 var(--color-rule), 0 8px 20px -14px oklch(0% 0 0 / 0.45);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.meta {
-  margin: var(--space-2) 0 0;
-  color: var(--color-ink-soft);
-  font: 0.75rem var(--font-mono);
-}
-
-footer {
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px solid var(--color-rule);
-}
-
-.status {
-  margin: 0;
-  color: var(--color-ink-soft);
-  font: 0.75rem/1.4 var(--font-mono);
-  overflow-wrap: anywhere;
-}
-
-.status::before {
-  content: "● ";
-}
-
-.status[data-state="available"]::before {
-  color: var(--color-ok);
-}
-
-.status[data-state="downloadable"]::before,
-.status[data-state="downloading"]::before {
-  color: var(--color-warn);
-}
-
-.status[data-state="unavailable"]::before,
-.status[data-state="error"]::before {
-  color: var(--color-accent);
-}
-
-/* Quick check */
-
-.choices {
-  margin: var(--space-6) 0 0;
-  padding: 0;
-  border: 0;
+  flex: 1;
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+  flex-direction: column;
+  padding: 1.5rem 1rem 1.25rem;
 }
 
-.choices legend {
-  margin-bottom: var(--space-3);
-  padding: 0;
-  font: 1.125rem/1.4 var(--font-display);
-}
-
-.choices button {
-  flex: 1 1 auto;
-  padding: var(--space-3);
-  border: 1px solid var(--color-ink);
-  border-radius: 2px;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font: 600 0.875rem var(--font-body);
+button {
+  font: inherit;
   cursor: pointer;
 }
 
-.choices button:hover:not(:disabled),
-.choices button[aria-pressed="true"] {
-  background: var(--color-ink);
-  color: var(--color-paper);
-}
-
-.choices button:focus-visible,
-.link:focus-visible,
-.log summary:focus-visible {
-  outline: 2px solid var(--color-accent);
+:focus-visible {
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 
-.choices button:disabled {
-  cursor: default;
+#headline:focus {
+  outline: none;
 }
 
-.choices button:disabled:not([aria-pressed="true"]) {
-  opacity: 0.45;
+/* Eyes */
+
+.eyes {
+  width: 11rem;
+  margin: 0 auto 1.25rem;
+  overflow: visible;
+}
+
+[data-phase="empty"] .eyes {
+  width: 100%;
+  max-width: 17rem;
+  margin-top: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.lid {
+  transition: ry 160ms ease-out;
+}
+
+.white {
+  fill: #ffffff;
+}
+
+.iris {
+  fill: #0d1531;
+  transition: fill 200ms ease-out;
+}
+
+.pupil {
+  fill: #0d1531;
+}
+
+.glint {
+  fill: #ffffff;
+}
+
+.eye[data-signal="go"] .iris {
+  fill: var(--go);
+}
+
+.eye[data-signal="wait"] .iris {
+  fill: var(--wait);
+}
+
+.eye[data-signal="stop"] .iris {
+  fill: var(--stop);
+}
+
+.gaze {
+  transform: translate(var(--gaze-x, 0px), var(--gaze-y, 0px));
+  transition: transform 140ms ease-out, opacity 200ms ease-out;
+}
+
+/* The second eye stays shut until there is something to look at again. */
+body:is([data-phase="empty"], [data-phase="ask"], [data-phase="checking"]) #clip-second .lid {
+  ry: 4px;
+}
+
+body:is([data-phase="empty"], [data-phase="ask"], [data-phase="checking"]) #second-eye .gaze {
+  opacity: 0;
+}
+
+[data-phase="pause"] #clip-second .lid {
+  animation: open var(--pause) cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+
+.blink #clip-first .lid,
+body:is([data-phase="decide"], [data-phase="done"]).blink #clip-second .lid {
+  ry: 4px;
+}
+
+[data-phase="checking"] #first-eye .gaze {
+  animation: read 1.3s ease-in-out infinite;
+}
+
+@keyframes open {
+  0% {
+    ry: 4px;
+  }
+  35%,
+  50% {
+    ry: 20px;
+  }
+  100% {
+    ry: 54px;
+  }
+}
+
+@keyframes read {
+  0%,
+  100% {
+    transform: translate(-19px, 8px);
+  }
+  70% {
+    transform: translate(19px, 8px);
+  }
+}
+
+/* Words */
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 750;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+[data-phase="empty"] h1 {
+  font-size: 2.625rem;
+}
+
+.subline {
+  margin: 0.625rem auto 0;
+  max-width: 19rem;
+  color: var(--ink-soft);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.subline:empty {
+  display: none;
 }
 
 .error {
-  margin: var(--space-3) 0 0;
-  color: var(--color-accent);
-  font-size: 0.8125rem;
+  margin: 1rem 0 0;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  background: var(--stop);
+  color: #0d1531;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-#result-view {
-  margin-top: var(--space-8);
-  padding-top: var(--space-4);
-  border-top: 3px double var(--color-rule);
-}
-
-.notice {
-  margin: 0 0 var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border: 1px dashed var(--color-warn);
+.fine {
+  margin: 1rem 0 0;
+  color: var(--ink-soft);
   font-size: 0.8125rem;
+  text-align: center;
 }
 
-.summary {
-  margin: 0 0 var(--space-4);
-  font: 1.0625rem/1.4 var(--font-display);
+.error:not([hidden]) ~ #model-status {
+  display: none;
 }
 
-.claims {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: var(--space-3);
+#model-status {
+  margin-top: auto;
+  padding-top: 1.5rem;
 }
 
-.claim {
-  --risk-color: var(--color-ink-soft);
-  padding: var(--space-3) var(--space-4);
-  border-left: 3px solid var(--risk-color);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-}
+/* Cards */
 
-.claim[data-risk="high"] {
-  --risk-color: var(--color-accent);
-}
-
-.claim[data-risk="medium"] {
-  --risk-color: var(--color-warn);
-}
-
-.claim[data-risk="low"] {
-  --risk-color: var(--color-ok);
-}
-
-.claim-tags {
-  display: flex;
-  gap: var(--space-2);
-  font: 600 0.6875rem var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.claim-risk {
-  color: var(--risk-color);
-}
-
-.claim-type {
-  color: var(--color-ink-soft);
-}
-
-.claim-quote {
-  margin: var(--space-2) 0;
-  font: 1rem/1.4 var(--font-display);
-}
-
-.claim-detail {
-  margin: var(--space-1) 0 0;
-  font-size: 0.8125rem;
-}
-
-.claim-detail b {
-  color: var(--color-ink-soft);
-  font-weight: 600;
-}
-
-.raw {
-  margin: 0;
-  padding: var(--space-3);
-  background: var(--color-surface);
-  font: 0.75rem/1.5 var(--font-mono);
+.selection {
+  margin: 1.25rem 0 0;
+  padding: 1rem 1.125rem;
+  max-height: 45vh;
+  overflow-y: auto;
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--card-ink);
+  font-size: 1.0625rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* Trust log */
-
-.log {
-  margin-top: var(--space-8);
-  padding-top: var(--space-4);
-  border-top: 3px double var(--color-rule);
+/* Once the claims are in, the source steps back. */
+body:is([data-phase="pause"], [data-phase="decide"], [data-phase="done"]) .selection {
+  padding: 0;
+  max-height: 2.9em;
+  overflow: hidden;
+  border-radius: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
 }
 
-.log > summary {
-  color: var(--color-ink-soft);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.claims {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.claim {
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--card-ink);
+  animation: deal 420ms var(--spring) both;
+  animation-delay: calc(var(--order) * 90ms);
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+.claim summary {
+  padding: 0.875rem 1.125rem;
+  border-radius: inherit;
+  list-style: none;
   cursor: pointer;
 }
 
-.log > .summary {
-  margin-top: var(--space-3);
+.claim-risk {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  margin-bottom: 0.25rem;
+  color: var(--card-soft);
+  font-size: 0.8125rem;
+  font-weight: 600;
 }
 
-.log-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.claim-risk::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--risk);
 }
 
-.log-list li {
-  padding: var(--space-3) 0;
-  border-top: 1px solid var(--color-rule);
+.claim[data-risk="low"] {
+  --risk: var(--go);
 }
 
-.log-list time {
-  color: var(--color-ink-soft);
-  font: 0.75rem var(--font-mono);
+.claim[data-risk="medium"] {
+  --risk: var(--wait);
 }
 
-.log-excerpt,
-.log-path {
-  margin: var(--space-1) 0 0;
+.claim[data-risk="high"] {
+  --risk: var(--stop);
+}
+
+.claim-quote {
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-.log-path {
-  color: var(--color-ink-soft);
-  font-size: 0.8125rem;
+.claim-detail {
+  margin: 0;
+  padding: 0 1.125rem 0.5rem;
+  color: var(--card-soft);
 }
 
-.log-path[data-changed="true"] {
-  color: var(--color-accent);
-  font-weight: 600;
+.claim-detail:last-child {
+  padding-bottom: 1rem;
+}
+
+.claim-detail b {
+  color: var(--card-ink);
+  font-weight: 650;
+}
+
+.raw {
+  margin: 1rem 0 0;
+  padding: 1rem;
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--card-ink);
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Buttons. Both questions use the same three slots and the same three colors. */
+
+.dock {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem 1rem 1.25rem;
+  border: 0;
+  background: var(--field);
+}
+
+.dock button,
+.example {
+  border: 0;
+  border-radius: 1.25rem;
+  background: var(--signal, var(--ink));
+  color: #0d1531;
+  font-weight: 700;
+  line-height: 1.1;
+  box-shadow: 0 5px 0 var(--field-deep);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out, opacity 200ms ease-out;
+}
+
+.dock button {
+  min-height: 4.25rem;
+  padding: 0.5rem;
+}
+
+.dock [data-signal="go"] {
+  --signal: var(--go);
+}
+
+.dock [data-signal="wait"] {
+  --signal: var(--wait);
+}
+
+.dock [data-signal="stop"] {
+  --signal: var(--stop);
+}
+
+.dock button:active:not(:disabled),
+.example:active {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--field-deep);
+}
+
+/* Locked: pushed in and faded. They pop up when the second eye is open. */
+.dock button:disabled {
+  transform: translateY(5px);
+  box-shadow: none;
+  opacity: 0.4;
+  cursor: default;
+}
+
+[data-phase="decide"] .dock button {
+  animation: pop 320ms var(--spring);
+}
+
+@keyframes pop {
+  from {
+    transform: translateY(5px) scale(0.94);
+  }
+}
+
+.example {
+  align-self: center;
+  margin-top: 1.5rem;
+  padding: 1rem 1.75rem;
+  color: var(--field);
 }
 
 .link {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--color-ink-soft);
-  font: 0.8125rem var(--font-body);
+  color: inherit;
   text-decoration: underline;
-  cursor: pointer;
+}
+
+/* Trust log */
+
+.log {
+  margin-top: 2rem;
+}
+
+.log h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.log ol {
+  margin: 0;
+  padding: 0.25rem 1.125rem;
+  border-radius: 1.25rem;
+  background: var(--card);
+  color: var(--card-ink);
+  list-style: none;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 0.875rem;
+  align-items: center;
+  padding: 0.75rem 0;
+}
+
+.log li + li {
+  border-top: 1px solid color-mix(in srgb, var(--card-soft) 25%, transparent);
+}
+
+.pair {
+  display: flex;
+  gap: 0.1875rem;
+}
+
+.pair i {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0d1531 0 28%, var(--signal) 31%);
+}
+
+.pair [data-signal="go"] {
+  --signal: var(--go);
+}
+
+.pair [data-signal="wait"] {
+  --signal: var(--wait);
+}
+
+.pair [data-signal="stop"] {
+  --signal: var(--stop);
+}
+
+.log-text {
+  min-width: 0;
+}
+
+.log-excerpt,
+.log-path {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.log-excerpt {
+  font-weight: 600;
+}
+
+.log-path {
+  color: var(--card-soft);
+  font-size: 0.8125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .claim,
+  .dock button,
+  [data-phase="checking"] #first-eye .gaze {
+    animation: none !important;
+  }
+
+  .gaze,
+  .lid {
+    transition: none;
+  }
 }

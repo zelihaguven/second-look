@@ -6,67 +6,67 @@
     <title>Second Look</title>
     <link rel="stylesheet" href="./sidepanel.css" />
   </head>
-  <body>
-    <header class="masthead">
-      <p class="eyebrow">Before you trust it</p>
-      <h1>Second Look</h1>
-    </header>
-
+  <body data-phase="empty">
     <main>
-      <section id="empty-state" class="empty" aria-labelledby="empty-heading">
-        <h2 id="empty-heading">Nothing selected yet</h2>
-        <p>
-          Select an AI answer on any page, right-click, and choose
-          <strong>Second Look</strong>.
+      <svg class="eyes" viewBox="0 0 240 112" aria-hidden="true">
+        <clipPath id="clip-first"><ellipse class="lid" cx="62" cy="56" rx="54" ry="54" /></clipPath>
+        <clipPath id="clip-second"><ellipse class="lid" cx="178" cy="56" rx="54" ry="54" /></clipPath>
+        <g id="first-eye" class="eye" clip-path="url(#clip-first)">
+          <rect class="white" x="8" y="2" width="108" height="108" />
+          <g class="gaze">
+            <circle class="iris" cx="62" cy="56" r="31" />
+            <circle class="pupil" cx="62" cy="56" r="18" />
+            <circle class="glint" cx="70" cy="47" r="6" />
+          </g>
+        </g>
+        <g id="second-eye" class="eye" clip-path="url(#clip-second)">
+          <rect class="white" x="124" y="2" width="108" height="108" />
+          <g class="gaze">
+            <circle class="iris" cx="178" cy="56" r="31" />
+            <circle class="pupil" cx="178" cy="56" r="18" />
+            <circle class="glint" cx="186" cy="47" r="6" />
+          </g>
+        </g>
+      </svg>
+
+      <h1 id="headline" tabindex="-1" aria-live="polite">Second Look</h1>
+      <p id="subline" class="subline"></p>
+      <p id="check-error" class="error" role="alert" hidden></p>
+
+      <blockquote id="selection-text" class="selection" data-in="ask checking pause decide done"></blockquote>
+      <p id="result-notice" class="subline" hidden></p>
+
+      <section aria-label="Claims to check" data-in="pause decide done">
+        <div id="claim-list" class="claims"></div>
+        <pre id="raw-output" class="raw" hidden></pre>
+      </section>
+
+      <button id="example-button" class="example" type="button" data-in="empty">
+        Try an example
+      </button>
+
+      <section id="trust-log" class="log" aria-labelledby="log-summary" data-in="empty done" hidden>
+        <h2 id="log-summary"></h2>
+        <ol id="log-list"></ol>
+        <p class="fine">
+          Stored on this device only.
+          <button id="clear-log-button" class="link" type="button">Clear log</button>
         </p>
       </section>
 
-      <section id="selection-view" aria-labelledby="selection-heading" hidden>
-        <h2 id="selection-heading">Selected text</h2>
-        <blockquote id="selection-text" class="selection"></blockquote>
-        <p id="selection-meta" class="meta"></p>
-
-        <fieldset id="instinct-choices" class="choices">
-          <legend>First instinct: do you trust this?</legend>
-          <button type="button" data-instinct="trust">Yes</button>
-          <button type="button" data-instinct="unsure">Not sure</button>
-          <button type="button" data-instinct="distrust">No</button>
-        </fieldset>
-        <p class="meta">Your answer starts the quick check.</p>
-        <p id="check-progress" class="meta" role="status" hidden></p>
-        <p id="check-error" class="error" role="alert" hidden></p>
-      </section>
-
-      <section id="result-view" aria-labelledby="result-heading" hidden>
-        <h2 id="result-heading">Quick check</h2>
-        <p id="result-notice" class="notice" hidden></p>
-        <p id="result-summary" class="summary"></p>
-        <ol id="claim-list" class="claims"></ol>
-        <pre id="raw-output" class="raw" hidden></pre>
-
-        <fieldset id="decision-choices" class="choices" disabled>
-          <legend>Second look: what will you do with it?</legend>
-          <button type="button" data-decision="use">Use it</button>
-          <button type="button" data-decision="verify">Verify first</button>
-          <button type="button" data-decision="discard">Don’t use it</button>
-        </fieldset>
-        <p id="decision-status" class="meta" role="status" hidden></p>
-      </section>
-
-      <details id="trust-log" class="log" hidden>
-        <summary>Trust log</summary>
-        <p id="log-summary" class="summary"></p>
-        <ol id="log-list" class="log-list"></ol>
-        <button id="clear-log-button" class="link" type="button">Clear log</button>
-        <p class="meta">Stored on this device only.</p>
-      </details>
+      <p id="model-status" class="fine" role="status" data-in="empty ask">Checking Gemini Nano…</p>
     </main>
 
-    <footer>
-      <p id="model-status" class="status" role="status" data-state="pending">
-        Checking Gemini Nano…
-      </p>
-    </footer>
+    <fieldset id="instinct-choices" class="dock" aria-label="First instinct" data-in="ask">
+      <button type="button" data-instinct="trust" data-signal="go">Yes</button>
+      <button type="button" data-instinct="unsure" data-signal="wait">Not sure</button>
+      <button type="button" data-instinct="distrust" data-signal="stop">No</button>
+    </fieldset>
+    <fieldset id="decision-choices" class="dock" aria-label="Your decision" data-in="pause decide" disabled>
+      <button type="button" data-decision="use" data-signal="go">Use it</button>
+      <button type="button" data-decision="verify" data-signal="wait">Verify first</button>
+      <button type="button" data-decision="discard" data-signal="stop">Don’t use it</button>
+    </fieldset>
 
     <script type="module" src="./sidepanel.ts"></script>
   </body>

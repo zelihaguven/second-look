@@ -27,6 +27,13 @@ People who use AI answers in study or work and act on them: students, writers, a
 
 The first instinct comes before the result so that it cannot be adjusted in hindsight.
 
+## Design
+
+- **Two eyes carry the idea.** The first is open from the start. The second opens during the three-second pause, so the wait reads as looking again, not as loading.
+- **Each answer colors one eye.** Green, yellow and red stand for yes, not sure and no. Two different eyes mean a change of mind. The trust log uses the same pairs, always with the words beside them.
+- **One question per screen.** Both questions use the same three buttons in the same places.
+- **No score.** Keeping an answer and changing it are treated as equally good. The goal is a deliberate choice, not a different one.
+
 ## Requirements
 
 | # | Requirement | Status |
@@ -39,7 +46,8 @@ The first instinct comes before the result so that it cannot be adjusted in hind
 | R6 | Ask for the first instinct before showing any result | Done |
 | R7 | Lock the decision for three seconds after the result | Done |
 | R8 | Log both answers locally, with a way to clear the log | Done |
-| R9 | Run in desktop Chrome with the real Gemini Nano model | To verify |
+| R9 | A practice round that works without the model and is not logged | Done |
+| R10 | Run in desktop Chrome with the real Gemini Nano model | To verify |
 
 ## Privacy
 
