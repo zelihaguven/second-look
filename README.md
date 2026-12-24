@@ -1,13 +1,29 @@
 # Second Look
 
+![Second Look](docs/media/logo.png)
+
 A Chrome extension that makes you look twice at an AI answer.
 
-The answer opens out of focus and sharpens over three seconds. The parts you should not trust yet stay blurred.
-Open one to see what is wrong with it and to search for a source.
+<p align="center">
+  <img src="docs/media/demo.gif" width="285" alt="An AI answer comes into focus while two doubtful parts stay blurred. Opening each one shows why it is in doubt." />
+</p>
+
+AI answers sound equally sure whether they are right or wrong, so people accept them without checking.
+Second Look makes the doubt visible. The answer opens out of focus and sharpens over three seconds.
+The parts you should not trust yet stay blurred until you open them.
 
 It runs on Chrome's built-in Gemini Nano, on your device. No account, no API key.
 
-> Status: working, not yet tested against the real Gemini Nano model. See [docs/PRD.md](docs/PRD.md) for scope.
+> Status: working, not yet tested against the real Gemini Nano model. The recording and screenshots show the built-in example, whose text and study are made up. See [docs/PRD.md](docs/PRD.md) for scope.
+
+## How it works
+
+| 1. Out of focus | 2. In focus, except the doubt | 3. Opened |
+|---|---|---|
+| <img src="docs/media/1-out-of-focus.png" width="240" alt="The whole answer is blurred" /> | <img src="docs/media/2-in-focus.png" width="240" alt="The answer is sharp, two parts are still blurred" /> | <img src="docs/media/3-opened.png" width="240" alt="One part is open, with the reason and a search link below" /> |
+| The answer starts blurred. The short wait stops you from accepting it at a glance. | Most of the text sharpens. Citations, figures and broad claims that need a check do not. | Click a blurred part. One sentence says why it is in doubt, and **Look for it** searches for a source. |
+
+It does not tell you what is true. It shows you where to look.
 
 ## Setup
 
