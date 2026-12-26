@@ -140,7 +140,7 @@ push() runs in constant time, so it is the fastest way to grow a list.
 | push() runs in constant t | The constant time complexity claim needs verification. |
 | push method: fruits.push("cherry") | The push method might not be a valid Python list method. |
 
-The extension has since changed: it now blurs this quote in place, from "push method" to `fruits.push("cherry")`. A unit test covers this, but the case was not run again in Chrome.
+The extension has since changed: it now blurs this quote in place, from "push method" to `fruits.push("cherry")`. A unit test covers this, but no new result was recorded in Chrome.
 
 **Gemma 3 4B:** pointed at in 3 of 3 runs, in the sentence about `push()`. The code line itself stayed sharp
 
