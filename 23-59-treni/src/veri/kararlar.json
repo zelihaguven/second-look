@@ -1,0 +1,22 @@
+{
+  "donmus-sofra": {
+    "yer": "ev",
+    "soru": "Tek bir şeye dokunabilirsin.",
+    "secenekler": {
+      "A": {
+        "metin": "Kardeşinin düşen bardağını kurtar",
+        "ipucu": "Bunu hatırlayacak.",
+        "etki": { "isi": 0, "iz": "kardes-finalde-arar" },
+        "sonuc": ["Bardağı havadan aldın, masaya koydun.", "Kardeşin kıpırdamadı. Ama bunu hatırlayacak."],
+        "ozet": "Kardeşinin bardağını kurtardın. Bunu hatırlayacak."
+      },
+      "B": {
+        "metin": "Sobadan kor al",
+        "ipucu": "+5 ısı",
+        "etki": { "isi": 5, "iz": "bardak-kirilacak" },
+        "sonuc": ["Kor avucunda parladı. İçin ısındı.", "Bardak hâlâ havada. Zaman başlayınca düşecek."],
+        "ozet": "Sobadan kor aldın. Bardak hâlâ havada."
+      }
+    }
+  }
+}

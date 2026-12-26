@@ -1,0 +1,140 @@
+{
+  "mira": {
+    "ad": "Mira",
+    "yas": 13,
+    "rol": "Işık taşıyıcısı",
+    "oynanabilir": true,
+    "huy": "Meraklı, sözünü unutmaz ama erteler.",
+    "tutulmamisSoz": "Dedemin cam narını parlatacaktım. Hep yarına bıraktım.",
+    "can": 28,
+    "hiz": 6,
+    "beceriler": [
+      { "ad": "Nar Işığı", "isi": 2, "etki": "Zayıf nokta gösterir" },
+      { "ad": "Sıcak Nefes", "isi": 3, "etki": "İyileştirir" },
+      { "ad": "Söz Veriyorum", "isi": 0, "etki": "Şimdi güç, sonra borç" }
+    ],
+    "gorunus": {
+      "govde": "koni",
+      "boy": 1.5,
+      "en": 1,
+      "ana": "#e5383b",
+      "vurgu": "#ffc44d",
+      "ten": "#e9b48c",
+      "sacRengi": "#3a1a17",
+      "sac": "kut",
+      "baslik": "bere",
+      "esya": "nar"
+    },
+    "aile": [
+      {
+        "rol": "Anne",
+        "gorunus": { "govde": "koni", "boy": 1.68, "en": 1, "ana": "#8e3b76", "vurgu": "#fdf4ea", "ten": "#e9b48c", "sacRengi": "#3a1a17", "sac": "topuz", "baslik": "yok", "esya": "yok" }
+      },
+      {
+        "rol": "Baba",
+        "gorunus": { "govde": "kare", "boy": 1.78, "en": 1, "ana": "#1f5c4a", "vurgu": "#fdf4ea", "ten": "#d99f76", "sacRengi": "#2a1512", "sac": "kisa", "baslik": "yok", "esya": "yok" }
+      },
+      {
+        "rol": "Kardeş",
+        "gorunus": { "govde": "koni", "boy": 1.05, "en": 1.1, "ana": "#ffc44d", "vurgu": "#e5383b", "ten": "#e9b48c", "sacRengi": "#3a1a17", "sac": "kisa", "baslik": "yok", "esya": "yok" }
+      }
+    ]
+  },
+  "toprak": {
+    "ad": "Toprak",
+    "yas": 12,
+    "rol": "Makineci",
+    "oynanabilir": true,
+    "huy": "Önce söker, sonra düşünür.",
+    "tutulmamisSoz": "Bozduğum radyoyu tamir edecektim. Parçaları hâlâ kutuda.",
+    "can": 36,
+    "hiz": 4,
+    "beceriler": [
+      { "ad": "Anahtar Darbesi", "isi": 2, "etki": "Katman kırar" },
+      { "ad": "Buhar Kalkanı", "isi": 3, "etki": "Korur" },
+      { "ad": "Uyduruk Makine", "isi": 4, "etki": "Rastgele etki" }
+    ],
+    "gorunus": {
+      "govde": "kare",
+      "boy": 1.38,
+      "en": 1.25,
+      "ana": "#c8742c",
+      "vurgu": "#1f5c4a",
+      "ten": "#c98d62",
+      "sacRengi": "#24120f",
+      "sac": "kisa",
+      "baslik": "kasket",
+      "esya": "anahtar"
+    }
+  },
+  "suna": {
+    "ad": "Suna",
+    "yas": 14,
+    "rol": "Haritacı",
+    "oynanabilir": true,
+    "huy": "Az konuşur, yolu hep bilir.",
+    "tutulmamisSoz": "Eski mahalleme mektup yazacaktım. Zarf hâlâ boş.",
+    "can": 24,
+    "hiz": 8,
+    "beceriler": [
+      { "ad": "Rota Çiz", "isi": 1, "etki": "Sırayı değiştirir" },
+      { "ad": "İnce Buz", "isi": 3, "etki": "Kaydırır" },
+      { "ad": "Kestirme", "isi": 4, "etki": "İki eylem verir" }
+    ],
+    "gorunus": {
+      "govde": "uzun",
+      "boy": 1.68,
+      "en": 0.85,
+      "ana": "#1f5c4a",
+      "vurgu": "#fdf4ea",
+      "ten": "#f0c6a4",
+      "sacRengi": "#6b2f1c",
+      "sac": "orgu",
+      "baslik": "yok",
+      "esya": "harita"
+    }
+  },
+  "is": {
+    "ad": "İs",
+    "rol": "İs kedisi, yol arkadaşı",
+    "oynanabilir": false,
+    "huy": "Canı isterse yardım eder.",
+    "can": 20,
+    "hiz": 9,
+    "beceriler": [
+      { "ad": "Tırmala", "isi": 1, "etki": "Hızlı vuruş" },
+      { "ad": "Dumana Karış", "isi": 2, "etki": "Kaçar" },
+      { "ad": "Kor Uykusu", "isi": 0, "etki": "3 ısı üretir" }
+    ],
+    "gorunus": {
+      "govde": "kedi",
+      "boy": 0.62,
+      "en": 1,
+      "ana": "#2b1a24",
+      "vurgu": "#ffc44d",
+      "ten": "#2b1a24",
+      "sacRengi": "#5b4553",
+      "sac": "yok",
+      "baslik": "yok",
+      "esya": "yok"
+    }
+  },
+  "makinist": {
+    "ad": "Nevbahar",
+    "rol": "Makinist",
+    "oynanabilir": false,
+    "huy": "Yıllar önce bir yolcuyu peronda bıraktı.",
+    "gorunus": {
+      "govde": "uzun",
+      "boy": 1.86,
+      "en": 1.1,
+      "ana": "#2b3a67",
+      "vurgu": "#ffc44d",
+      "ten": "#c98d62",
+      "sacRengi": "#d9cfd2",
+      "sac": "topuz",
+      "baslik": "kasket",
+      "esya": "yok"
+    }
+  }
+}

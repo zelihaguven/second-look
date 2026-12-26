@@ -1,0 +1,67 @@
+{
+  "baslik": "23.59 Treni",
+  "altBaslik": "Bütün oyun o son dakikanın içinde geçiyor.",
+  "basla": "Başla",
+  "yukleniyor": "Kar yağıyor…",
+  "webglYok": "Bu tarayıcı 3B çizimi açamadı. Başka bir tarayıcıda dene.",
+  "kontroller": {
+    "klavye": "Yürü: W A S D ya da oklar. Dokun: E",
+    "dokunma": "Yürü: ekranın solunu sürükle. Dokun: çıkan yazıya bas",
+    "kol": "Yürü: sol çubuk. Dokun: A"
+  },
+  "gorev": {
+    "aksam": "Eve dön. Sofra kuruldu.",
+    "cagri": "Evine çık. Tren balkonda bekliyor.",
+    "ev": "Sofraya ve sobaya bak.",
+    "balkon": "Balkona çık."
+  },
+  "etiket": {
+    "mangal": "Isın",
+    "kartopu": "Kartopuna bak",
+    "kapi": "Eve gir",
+    "bardak": "Bardağa bak",
+    "soba": "Sobaya bak",
+    "balkon": "Balkona çık"
+  },
+  "mangal": {
+    "aksam": { "kim": "Kestaneci", "satirlar": ["Al {kahraman}, elin ısınsın.", "Oyalanma ama. Geri sayım başlıyor."] },
+    "donuk": { "satirlar": ["Kestaneci kıpırdamıyor.", "Mangal hâlâ ılık. Ellerini ısıttın."] },
+    "bos": { "satirlar": ["Kestane bitti. Kor da söndü."] }
+  },
+  "kartopu": { "satirlar": ["Kartopu havada duruyor.", "Dokundun. Düşmedi."] },
+  "durus": {
+    "saat": "23.59",
+    "kar": "Kar havada kaldı.",
+    "teller": "Ampuller yerinden kalktı, raya dönüştü.",
+    "tren": "Çatıların üstünden bir tren geldi.",
+    "balkon": "Evinin balkonuna yanaştı."
+  },
+  "evGiris": { "satirlar": ["Sofrada herkes yerinde. Kimse kıpırdamıyor.", "Kardeşinin bardağı düşerken havada kalmış.", "Köşedeki soba hâlâ sıcak."] },
+  "usume": "Çok üşüdün, yavaşladın.",
+  "vazgec": "Biraz daha bak",
+  "balkonKonusma": [
+    { "kim": "makinist", "metin": "Bu tren bilet sormaz. Söz sorar." },
+    { "kim": "makinist", "metin": "Verip de tutmadığın bir söz. Söyle bakalım." },
+    { "kim": "kahraman", "metin": "{soz}" },
+    { "kim": "makinist", "metin": "Tamam. Yerin var." },
+    { "kim": "makinist", "metin": "Çamın tepesindeki cam nar sönük. Gece yarısından önce parlamazsa yeni yıl gelmez." },
+    { "kim": "kahraman", "metin": "Gece yarısına ne kadar var?" },
+    { "kim": "makinist", "metin": "Bir dakika. Hep bir dakika." }
+  ],
+  "son": {
+    "baslik": "Tren kalktı.",
+    "isi": "Kalan ısı",
+    "not": "İlk durağın sonu. Devamı yapılıyor.",
+    "tekrar": "Baştan oyna"
+  },
+  "menu": {
+    "ac": "Menü",
+    "baslik": "Durdu",
+    "devam": "Devam et",
+    "tekrar": "Baştan başla",
+    "hareket": "Hareketi azalt"
+  },
+  "atla": "Geç",
+  "ilerle": "Devam",
+  "isi": "Isı"
+}
