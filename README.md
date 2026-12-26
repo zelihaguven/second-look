@@ -14,6 +14,10 @@ The parts you should not trust yet stay blurred until you open them.
 
 It runs on Chrome's built-in Gemini Nano, on your device. No account, no API key.
 
+[![Watch the 25-second video: a wrong date stays blurred until it is opened](docs/media/video-poster.jpg)](docs/media/video.mp4)
+
+*Click to watch, 25 seconds with sound. The text is a [test case](test-cases/README.md#4-wrong-date) and the reply is the one Gemini Nano gave. The wait for the model is shortened.*
+
 > Status: working, tried by hand with the real Gemini Nano model on six short texts (Chrome 159, macOS, December 2026). The recording and the three screens below it show the built-in example, whose text and study are made up. See [docs/PRD.md](docs/PRD.md) for scope.
 
 ## How it works
