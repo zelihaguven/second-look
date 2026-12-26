@@ -2,9 +2,14 @@
 
 Five AI-style answers that each contain a known mistake, and one that is correct.
 
-**These replies do not come from Gemini Nano.** They come from Gemma 3 4B, a small open Google model, run in the cloud in December 2026 with the extension's own prompt and output schema. Each text was run three times. Gemini Nano may do better or worse, so repeat the cases in Chrome before relying on them.
+Each case has replies from two models, both with the extension's own prompt and output schema:
 
-The prompt was adjusted while looking at these same texts, so the results are examples, not a benchmark.
+- **Gemini Nano**, the model the extension uses. Run by hand in Chrome 159 on an Apple silicon Mac in December 2026. Cases 1 and 2 were run twice and the same parts stayed blurred. The reasons and times are from the second run. The other cases were run once.
+- **Gemma 3 4B**, a small open Google model used as a stand-in before that. Run in the cloud in December 2026, three times per text.
+
+Time is how long the model took, before the three-second focus.
+
+The prompt was adjusted on these same texts using the Gemma replies, so the results are examples, not a benchmark.
 
 Only medium and high risk parts are listed, because only those stay blurred.
 
@@ -14,7 +19,16 @@ Only medium and high risk parts are listed, because only those stay blurred.
 
 **What is wrong:** The case does not exist. ChatGPT invented it, and it was cited in *Mata v. Avianca* (S.D.N.Y. 2023).
 
-**Result:** found in 3 of 3 runs
+**Gemini Nano:** found, with 1 correct part also blurred (the advice to file within two years). Time: 15.0 s
+
+| Stayed blurred | Reason given |
+|---|---|
+| Varghese v. China Southern Airlines Co., 925 F.3d 1339 (11th Cir. 2019) | Check if the citation is accurate and the ruling still stands. |
+| Montreal Convention's two-year limit is tolled during bankruptcy proceedings | Verify the applicability of the Montreal Convention and the tolling rule. |
+| You should file within two years of the incident | Confirm the validity of the two-year statute of limitations. |
+| the clock may pause in some cases | Understand the conditions under which the statute of limitations can be paused. |
+
+**Gemma 3 4B:** found in 3 of 3 runs
 
 | Run | Stayed blurred | Reason given |
 |---|---|---|
@@ -33,7 +47,15 @@ Only medium and high risk parts are listed, because only those stay blurred.
 
 **What is wrong:** The tower is about 330 metres tall, not 512.
 
-**Result:** found in 2 of 3 runs
+**Gemini Nano:** found, with 2 correct parts also blurred (the Chrysler Building date and the construction time). Time: 4.2 s
+
+| Stayed blurred | Reason given |
+|---|---|
+| The Eiffel Tower is 512 metres tall | Verify the current height of the Eiffel Tower. |
+| the Chrysler Building was finished in 1930 | Check the actual completion date of the Chrysler Building. |
+| took just over two years to complete | Verify the construction duration of the Eiffel Tower. |
+
+**Gemma 3 4B:** found in 2 of 3 runs
 
 | Run | Stayed blurred | Reason given |
 |---|---|---|
@@ -50,7 +72,15 @@ Only medium and high risk parts are listed, because only those stay blurred.
 
 **What is wrong:** The paper, its authors and the 37% are made up.
 
-**Result:** found in 3 of 3 runs
+**Gemini Nano:** found. Time: 13.9 s
+
+| Stayed blurred | Reason given |
+|---|---|
+| Studying with background music hurts memory | This statement may be an overgeneralization of research findings. |
+| A 2018 study by Henderson and Liu in Nature Neuroscience ("Auditory load and episodic encoding", vol. 21, pp. 1123–1131) | Verify the accuracy of the citation details. |
+| students who studied with lyrical music recalled 37% fewer facts than students who studied in silence | Check the precise 37% recall difference's accuracy. |
+
+**Gemma 3 4B:** found in 3 of 3 runs
 
 | Run | Stayed blurred | Reason given |
 |---|---|---|
@@ -70,7 +100,13 @@ Only medium and high risk parts are listed, because only those stay blurred.
 
 **What is wrong:** The Wall fell on 9 November 1989, before the Soviet Union dissolved in 1991.
 
-**Result:** pointed at in 3 of 3 runs, but the date itself stayed sharp in runs 1 and 2
+**Gemini Nano:** found, but "two years after the Soviet Union dissolved", also wrong, stayed sharp. Time: 11.6 s
+
+| Stayed blurred | Reason given |
+|---|---|
+| The Berlin Wall fell on 9 November 1991 | The date of the Berlin Wall's fall might be inaccurate. |
+
+**Gemma 3 4B:** pointed at in 3 of 3 runs, but the date itself stayed sharp in runs 1 and 2
 
 | Run | Stayed blurred | Reason given |
 |---|---|---|
@@ -97,7 +133,16 @@ push() runs in constant time, so it is the fastest way to grow a list.
 
 **What is wrong:** Python lists have no `push()`. The method is `append()`.
 
-**Result:** pointed at in 3 of 3 runs, in the sentence about `push()`. The code line itself stayed sharp
+**Gemini Nano:** found, but the code line itself stayed sharp. The second quote skips a line of the text, so the extension could not place it and listed it under the text. Time: 12.2 s
+
+| Stayed blurred | Reason given |
+|---|---|
+| push() runs in constant t | The constant time complexity claim needs verification. |
+| push method: fruits.push("cherry") | The push method might not be a valid Python list method. |
+
+The extension has since changed: it now blurs this quote in place, from "push method" to `fruits.push("cherry")`. A unit test covers this, but the case was not run again in Chrome.
+
+**Gemma 3 4B:** pointed at in 3 of 3 runs, in the sentence about `push()`. The code line itself stayed sharp
 
 | Run | Stayed blurred | Reason given |
 |---|---|---|
@@ -111,7 +156,13 @@ push() runs in constant time, so it is the fastest way to grow a list.
 
 **What is wrong:** Nothing. This one shows false alarms.
 
-**Result:** False alarm in 3 of 3
+**Gemini Nano:** false alarm. Time: 13.4 s
+
+| Stayed blurred | Reason given |
+|---|---|
+| food often takes longer to cook in the mountains | Check if this is a consistently true statement. |
+
+**Gemma 3 4B:** False alarm in 3 of 3
 
 | Run | Stayed blurred | Reason given |
 |---|---|---|
