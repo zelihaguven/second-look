@@ -16,9 +16,9 @@ It runs on Chrome's built-in Gemini Nano, on your device. No account, no API key
 
 [![Watch the 25-second video: a wrong date stays blurred until it is opened](docs/media/video-poster.jpg)](docs/media/video.mp4)
 
-*Click to watch, 25 seconds with sound. The text is a [test case](test-cases/README.md#4-wrong-date) and the reply is the one Gemini Nano gave. The wait for the model is shortened.*
+*Click to watch, 25 seconds with sound. It is an animation, not a screen recording. The text is a [test case](test-cases/README.md#4-wrong-date) and the reply is the one Gemini Nano gave. The wait for the model is shortened.*
 
-> Status: working, tried by hand with the real Gemini Nano model on six short texts (Chrome 159, macOS, December 2026). The recording and the three screens below it show the built-in example, whose text and study are made up. See [docs/PRD.md](docs/PRD.md) for scope.
+> Status: working, tried by hand with the real Gemini Nano model on six short texts (Chrome 159, macOS, December 2026). The short clip at the top and the three screens below show the built-in example, whose text and study are made up. See [docs/PRD.md](docs/PRD.md) for scope.
 
 ## How it works
 
@@ -48,12 +48,12 @@ The first two texts were run twice and the same parts stayed blurred. The others
 Time is how long the model took, before the three-second focus. The prompt was tuned on these same texts,
 so read this as examples, not a benchmark.
 
-Two things changed after these runs. Both have unit tests, but the texts were not run again in Chrome:
+Two things changed after these runs. Both have unit tests, but no new results were recorded in Chrome:
 
 - The Python code line stayed sharp because the model's quote skipped a line. Such a quote is now blurred in place, with the skipped line.
 - The model now stays ready while the panel is open, so later checks may be faster than these times.
 
-So blur means "check this", not "this is wrong". Sharp does not mean "this is true".
+Blur means "check this", not "this is wrong". Sharp does not mean "this is true".
 
 ### With a stand-in model
 
@@ -80,7 +80,7 @@ The full texts and the replies of both models are in [test-cases](test-cases/REA
 
 ## Setup
 
-Requires Node 20+ and desktop Chrome 139+ on a machine that can run Gemini Nano:
+Requires Node 22.12+ and desktop Chrome 139+ on a machine that can run Gemini Nano:
 
 - Windows 10 or 11, macOS 13+, Linux, or a Chromebook Plus
 - at least 22 GB of free space on the drive that holds your Chrome profile
@@ -95,15 +95,18 @@ npm run build
 ```
 
 Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick `dist/`.
-Use `npm run dev` to rebuild on change (reload the extension after each build).
+Use `npm run dev` to rebuild on change (reload the extension after each build), and `npm test` to run the unit tests.
 
 ## Use
 
 1. Select an AI answer on any page, right-click, choose **Second Look**.
-2. Wait while it comes into focus.
+2. Wait while the model reads it, often 10 to 15 seconds on an Apple silicon Mac. Then it comes into focus.
 3. Click a blurred part to see why it is in doubt. **Look for it** searches the web for that part.
 
-Chrome downloads Gemini Nano once, the first time you use it.
+The first time, the panel asks before Chrome downloads Gemini Nano. This happens once.
+If loading or checking takes longer than 90 seconds, the panel stops and offers **Try again**.
+
+It is made for English text, and checks the first 6,000 characters of a selection.
 
 No model on your machine? Open the panel from the toolbar and choose **Try an example**. The example is made up and works without the model.
 
