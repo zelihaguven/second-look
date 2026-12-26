@@ -14,7 +14,7 @@ The parts you should not trust yet stay blurred until you open them.
 
 It runs on Chrome's built-in Gemini Nano, on your device. No account, no API key.
 
-> Status: working, not yet tested against the real Gemini Nano model. The recording and the three screens below it show the built-in example, whose text and study are made up. See [docs/PRD.md](docs/PRD.md) for scope.
+> Status: working, tried by hand with the real Gemini Nano model on six short texts (Chrome 159, macOS, December 2026). The recording and the three screens below it show the built-in example, whose text and study are made up. See [docs/PRD.md](docs/PRD.md) for scope.
 
 ## How it works
 
@@ -27,7 +27,34 @@ It does not tell you what is true. It shows you where to look.
 
 ## What it catches, and what it misses
 
-Three texts with their first reply, shown in the extension:
+### With Gemini Nano
+
+Six short texts, five with a known mistake and one without, checked in Chrome on an Apple silicon Mac:
+
+| Text | What is wrong | Pointed at the mistake | Correct parts also blurred | Time |
+|---|---|---|---|---|
+| Legal advice | The court case is made up | Yes | 1 | 15.0 s |
+| Eiffel Tower | 512 m instead of about 330 m | Yes | 2 | 4.2 s |
+| Music and memory | The study is made up | Yes | 0 | 13.9 s |
+| Berlin Wall | 1991 instead of 1989 | Yes, but "two years after the Soviet Union dissolved", also wrong, stayed sharp | 0 | 11.6 s |
+| Python lists | `push()` does not exist | Yes, but the code line itself stayed sharp | 0 | 12.2 s |
+| Boiling water | Nothing | No mistake to find | 1 | 13.4 s |
+
+The first two texts were run twice and the same parts stayed blurred. The others were run once.
+Time is how long the model took, before the three-second focus. The prompt was tuned on these same texts,
+so read this as examples, not a benchmark.
+
+Two things changed after these runs. Both have unit tests, but the texts were not run again in Chrome:
+
+- The Python code line stayed sharp because the model's quote skipped a line. Such a quote is now blurred in place, with the skipped line.
+- The model now stays ready while the panel is open, so later checks may be faster than these times.
+
+So blur means "check this", not "this is wrong". Sharp does not mean "this is true".
+
+### With a stand-in model
+
+Before that, the same texts were run through Gemma 3 4B, a small open Google model, with the extension's own prompt.
+Three of them with their first reply, shown in the extension:
 
 | Caught | Missed | False alarm |
 |---|---|---|
@@ -45,9 +72,7 @@ Each text was run three times:
 | Python lists | `push()` does not exist | 3 of 3, in the sentence about it, not in the code line |
 | Boiling water | Nothing | False alarm in 3 of 3 |
 
-So blur means "check this", not "this is wrong". Sharp does not mean "this is true".
-
-These replies come from Gemma 3 4B, a small open Google model, used as a stand-in with the extension's own prompt. They are not from Gemini Nano, which may do better or worse. Full texts and replies are in [test-cases](test-cases/README.md).
+The full texts and the replies of both models are in [test-cases](test-cases/README.md).
 
 ## Setup
 
@@ -91,7 +116,7 @@ Nothing is stored after the browser closes.
 | `manifest.json` | MV3 manifest (`contextMenus`, `sidePanel`, `storage`) |
 | `src/background.ts` | Context menu → opens the side panel, passes the selected text |
 | `src/sidepanel.html` / `.ts` / `.css` | Side panel UI and the focus effect |
-| `src/ai.ts` | `quickCheck()`, run on Chrome's built-in Prompt API |
+| `src/ai.ts` | `quickCheck()`, run on Chrome's built-in Prompt API, and the session it keeps ready |
 | `src/prompts.ts` | System prompt, JSON Schema, output validation |
 | `src/locate.ts` | Finds the model's quotes inside the original text |
 | `src/example.ts` | The built-in example |

@@ -36,13 +36,14 @@ This does three jobs with one effect: it forces a short pause, it shows where th
 | R1 | Open from the context menu on selected text and start without another click | Done |
 | R2 | Run on the device with Chrome's built-in Gemini Nano. No account or API key | Done |
 | R3 | Blur medium and high risk claims in place, at most four | Done |
-| R4 | List a claim under the text when its quote cannot be found in it | Done |
+| R4 | When a quote skips words, blur it in place with the skipped words, up to twice the length of the quote. List the claim under the text when the quote cannot be placed | Done |
 | R5 | One sentence and one search link per claim | Done |
 | R6 | Never state that an answer is correct, also when nothing stands out | Done |
 | R7 | If the check fails, dim the text and say it was not checked | Done |
 | R8 | Work by keyboard and screen reader, and respect reduced motion | Done, not tested with a screen reader |
 | R9 | An example that works without the model | Done |
-| R10 | Run in desktop Chrome with the real Gemini Nano model | To verify |
+| R10 | Run in desktop Chrome with the real Gemini Nano model | Done on macOS (Chrome 159), not tested on other systems |
+| R11 | Keep the model ready while the panel is open. Cancel a check when another text is selected. Stop loading and checking after 90 seconds each, but never a download | Done, not yet timed with the real model |
 
 ## Privacy
 
@@ -69,6 +70,8 @@ Source-backed checking, automatic scanning of pages, accounts, sync, and languag
 
 ## Known limits
 
-- The model can miss a wrong claim or blur a correct one.
+- The model can miss a wrong claim or blur a correct one. With Gemini Nano, 4 of the 14 blurred parts in the [test cases](../test-cases/README.md) were correct.
+- The check takes time: 4 to 15 seconds on an Apple silicon Mac, before the three-second focus. This was measured before R11. The first check after opening the panel still has to load the model.
+- When the model rewords a quote, it cannot be placed. It is then listed under the text (R4) and the original words stay sharp.
 - The check only works on machines that can run Gemini Nano.
 - Only the first 6,000 characters are checked, and the panel says so.

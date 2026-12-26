@@ -1,6 +1,8 @@
 import {
+  CheckTimeoutError,
   getModelAvailability,
   ModelUnavailableError,
+  prepareModel,
   quickCheck,
   type QuickCheckOutcome,
 } from "./ai";
@@ -35,10 +37,18 @@ const action = requireElement<HTMLButtonElement>("action");
 /** Keep in step with --focus-time in sidepanel.css. The pause is the product, not a loading state. */
 const FOCUS_MS = 3000;
 const EXAMPLE_READING_MS = 900;
+/** After this, say that waiting is normal. */
+const LONG_WAIT_MS = 5000;
 const COUNT_WORDS = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
 
-/** Incremented per text and per run, so a slow reply never overwrites a newer state. */
-let runId = 0;
+let currentRun = new AbortController();
+
+/** Stops the previous text's check, so it neither holds up the model nor overwrites a newer state. */
+function startRun(): AbortSignal {
+  currentRun.abort();
+  currentRun = new AbortController();
+  return currentRun.signal;
+}
 
 function setPhase(phase: Phase): void {
   document.body.dataset.phase = phase;
@@ -72,7 +82,7 @@ function showText(text: string): void {
 const EXAMPLE_ACTION = { label: "Try an example", onClick: () => void run(EXAMPLE_TEXT, true) };
 
 function showEmpty(): void {
-  runId += 1;
+  startRun();
   setPhase("empty");
   showText("Select an AI answer on any page. Right-click. Choose Second Look.");
   setFooter("", EXAMPLE_ACTION);
@@ -147,47 +157,60 @@ function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+/** Says that the model is working, and after a while that waiting is normal. Returns a stop function. */
+function showReading(): () => void {
+  setFooter("Looking again…");
+  const timer = setTimeout(() => {
+    setFooter("Still looking. This runs on your device, so it can take a while.");
+  }, LONG_WAIT_MS);
+  return () => clearTimeout(timer);
+}
+
 async function run(text: string, isExample = false): Promise<void> {
-  runId += 1;
-  const thisRun = runId;
+  const signal = startRun();
   showText(text);
   setPhase("reading");
-  setFooter("Looking again…");
+  let stopReading = showReading();
+  signal.addEventListener("abort", () => stopReading());
 
   try {
     let outcome = EXAMPLE_OUTCOME;
     if (isExample) {
       await wait(EXAMPLE_READING_MS);
     } else {
-      outcome = await quickCheck(text, (fraction) => {
-        if (thisRun !== runId) return;
-        setFooter(
-          fraction < 1
-            ? `Downloading Gemini Nano, ${Math.round(fraction * 100)}%`
-            : "Looking again…",
-        );
+      outcome = await quickCheck(text, {
+        signal,
+        onDownloadProgress: (fraction) => {
+          if (signal.aborted) return;
+          stopReading();
+          if (fraction < 1) setFooter(`Downloading Gemini Nano, ${Math.round(fraction * 100)}%`);
+          else stopReading = showReading();
+        },
       });
     }
-    if (thisRun !== runId) return;
+    if (signal.aborted) return;
+    stopReading();
 
     const summary = renderOutcome(text, outcome);
     setPhase("focusing");
     setFooter("");
     await wait(FOCUS_MS);
-    if (thisRun !== runId) return;
+    if (signal.aborted) return;
 
     setPhase("ready");
     for (const claim of textView.querySelectorAll<HTMLElement>(".claim")) claim.tabIndex = 0;
     setFooter(summary);
   } catch (error: unknown) {
-    if (thisRun !== runId) return;
+    if (signal.aborted) return;
+    stopReading();
     setPhase("failed");
     if (error instanceof ModelUnavailableError) {
       setFooter("Not checked. Gemini Nano does not run on this device.", EXAMPLE_ACTION);
       return;
     }
     console.error("[Second Look] Quick check failed", error);
-    setFooter("Not checked. Something went wrong.", {
+    const reason = error instanceof CheckTimeoutError ? "It took too long." : "Something went wrong.";
+    setFooter(`Not checked. ${reason}`, {
       label: "Try again",
       onClick: () => void run(text),
     });
@@ -199,16 +222,19 @@ async function openSelection(selection: PendingSelection | null): Promise<void> 
   const text = selection?.text.trim() ?? "";
   if (text === "") {
     showEmpty();
+    // Nothing to check yet, so use the time. A real check reports its own errors.
+    prepareModel().catch((error: unknown) => {
+      console.warn("[Second Look] Could not load the model early", error);
+    });
     return;
   }
 
-  runId += 1;
-  const thisRun = runId;
+  const signal = startRun();
   showText(text);
   setPhase("waiting");
   setFooter("");
   const availability = await getModelAvailability();
-  if (thisRun !== runId) return;
+  if (signal.aborted) return;
 
   if (availability === "downloadable" || availability === "downloading") {
     setFooter("Chrome needs to download Gemini Nano once. It then runs on this device.", {
